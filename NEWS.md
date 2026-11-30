@@ -1,5 +1,6 @@
 # gsDesignNB 0.5.0
 
+- Aligned `gsNB()` and `gsNBCalendar()` defaults with gsDesign 4.0.0: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`; the default no longer depends on the installed gsDesign version and does not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
 - Added `gsNBPower()` for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (#40).
 - Fixed `blinded_ssr()` to pass `event_gap` consistently to blinded nuisance estimation; gap-dependent sample-size re-estimates can change, while projected final information is returned without resizing enrollment (#40).
 - Added `gsNB()` with `gsDesign` information-fraction timing semantics, solving interim dates from expected information while keeping the final at the fixed design's calendar duration; `gsNBCalendar()` retains explicit calendar timing, and `sim_gs_nbinom()` can use either design's dates directly and reports planned and achieved information fractions (#55).

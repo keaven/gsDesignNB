@@ -11,13 +11,13 @@ gsNB(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -57,9 +57,13 @@ Default is 4.}
 
 \item{beta}{Type II error (1 - power). Default is 0.1.}
 
-\item{astar}{For test.type 5 or 6, allocated Type I error for the lower
-bound. For test.type 7 or 8, total probability of crossing the harm bound
-under the null. Default is 0 (set to \code{1 - alpha} internally when needed).}
+\item{astar}{For test.type 5 or 6, total null spending for the lower
+bound. For test.type 7 or 8, total null spending for the harm bound.
+Default is 0.1, matching \code{gsDesign} 4.0.0. Specify \code{astar = 1 - alpha} to
+reproduce the earlier test.type 5 or 6 default, where the lower and upper
+bounds meet at the final analysis. \code{astar = 0} is deprecated in
+\code{gsDesign} 4.0.0 and triggers a warning from \code{\link[gsDesign:gsDesign]{gsDesign::gsDesign()}}.
+Ignored for test.type 1 to 4.}
 
 \item{delta}{Standardized effect size. Default is 0 (computed from design).}
 
@@ -72,9 +76,10 @@ under the null. Default is 0 (set to \code{1 - alpha} internally when needed).}
 \item{sflpar}{Parameter for lower spending function. Default is -2.}
 
 \item{sfharm}{Spending function for the harm bound (test.type 7 or 8).
-Default is \code{gsDesign::sfHSD}.}
+Default is \code{gsDesign::sfLDPocock}, matching \code{gsDesign} 4.0.0.}
 
-\item{sfharmparam}{Parameter for the harm spending function. Default is -2.}
+\item{sfharmparam}{Parameter for the harm spending function. Default is -2
+(not used by \code{sfLDPocock}).}
 
 \item{testUpper}{Logical scalar or vector of length \code{k} specifying which
 analyses include an upper (efficacy) bound. \code{TRUE} (default) means all

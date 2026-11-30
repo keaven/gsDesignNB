@@ -499,6 +499,81 @@ assert("gsNB forwards custom spending and selective bounds", {
   (inherits(summary(design), "gsNBsummary"))
 })
 
+assert("gsNB and gsNBCalendar default astar to 0.1 without astar warnings", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+    accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+  )
+  warning_classes <- function(expr) {
+    classes <- character()
+    withCallingHandlers(
+      expr,
+      warning = function(w) {
+        classes <<- c(classes, class(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    classes
+  }
+  for (test_type in 5:8) {
+    reference <- gsDesign::gsDesign(
+      k = 3, test.type = test_type, astar = 0.1, sfharm = gsDesign::sfLDPocock,
+      n.fix = 1 / fixed$variance, timing = c(0.5, 0.75, 1),
+      delta1 = log(0.6), delta0 = 0
+    )
+    classes <- warning_classes({
+      design_gs <- gsNB(fixed, k = 3, timing = c(0.5, 0.75), test.type = test_type)
+      design_cal <- gsNBCalendar(
+        fixed, k = 3, test.type = test_type, analysis_times = c(12, 18, 24)
+      )
+    })
+    (!"gsDesign_astar_zero_deprecated" %in% classes)
+    (design_gs$astar %==% 0.1)
+    (design_cal$astar %==% 0.1)
+    (all.equal(design_gs$upper$bound, reference$upper$bound, tolerance = 1e-6))
+    (all.equal(design_gs$lower$bound, reference$lower$bound, tolerance = 1e-6))
+    if (test_type %in% 7:8) {
+      (all.equal(design_gs$harm$bound, reference$harm$bound, tolerance = 1e-6))
+    }
+    # Rebuilding from a stored design reuses its astar and must not warn.
+    (!"gsDesign_astar_zero_deprecated" %in% warning_classes(
+      update_gsNB(design_gs, observed_info = 0.5 * design_gs$n.I[3])
+    ))
+  }
+})
+
+assert("explicit astar = 1 - alpha reproduces the earlier type 5 and 6 default", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+    accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+  )
+  design <- gsNBCalendar(
+    fixed, k = 3, test.type = 6, astar = 0.975, analysis_times = c(12, 18, 24)
+  )
+  (design$astar %==% 0.975)
+  (all.equal(design$lower$bound[3], design$upper$bound[3], tolerance = 1e-6))
+})
+
+assert("explicit astar = 0 passes the gsDesign deprecation warning through", {
+  skip <- utils::packageVersion("gsDesign") < "4.0.0"
+  if (!skip) {
+    fixed <- sample_size_nbinom(
+      lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+      accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+    )
+    classes <- character()
+    withCallingHandlers(
+      gsNB(fixed, k = 3, test.type = 7, astar = 0),
+      warning = function(w) {
+        classes <<- c(classes, class(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    ("gsDesign_astar_zero_deprecated" %in% classes)
+  }
+  TRUE
+})
+
 assert("gsNB validates information timing as gsDesign does", {
   fixed <- sample_size_nbinom(
     lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
