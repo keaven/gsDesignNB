@@ -1507,6 +1507,7 @@ display:block!important;
 <ul>
 <li>16 of 18 months implies <strong>~15%</strong> annual dropout, not 10%: <code>dropout_rate_from_followup(16/12, 1.5)</code>.</li>
 <li>Variable exposure loses information, captured by <span class="math inline">\(Q = E[t^2]/E[t]^2\)</span>; exact information needs 463/arm, so common exposure (451) is too small.</li>
+<li>The gsDesign Explorer web app offers the same conversion: <em>Dropout specified as</em> → <em>Average follow-up</em> (requires a maximum follow-up).</li>
 </ul>
 <aside class="notes">
 <p><strong>~1:30</strong> — State one dropout assumption and derive the others. Use the calibrated dropout rate in <code>sample_size_nbinom()</code>; reserve the common-exposure calculation for reproducing PASS or published results. Inflation discards partial follow-up the NB likelihood uses. See the “Dropout assumptions” vignette.</p>

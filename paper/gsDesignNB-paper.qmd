@@ -425,9 +425,12 @@ inflating for all dropouts discards partial follow-up that the observed-exposure
 We recommend stating one dropout assumption, deriving the others from it, and passing the calibrated
 `dropout_rate` to `sample_size_nbinom()`; the common-exposure calculation is mainly useful for
 reproducing published or PASS results. The `dropout-assumptions` vignette gives the full worked
-example. The conversion assumes a common potential follow-up; with staggered enrollment and an
-earlier calendar cutoff, accrual and trial duration must also be specified so that administrative
-censoring is modeled.
+example. The gsDesign Explorer web app (<https://gsdesign.shinyapps.io/prod/>), which uses
+**gsDesignNB** for negative binomial designs, offers the same choice: dropout can be entered either
+as an exponential rate or as an average follow-up with a required maximum follow-up, which the app
+converts to the calibrated rate. The conversion assumes a common potential follow-up; with
+staggered enrollment and an earlier calendar cutoff, accrual and trial duration must also be
+specified so that administrative censoring is modeled.
 
 Under an ignorable missing-data process --- missing at random (MAR) together with distinct
 parameters for the observation and outcome processes --- direct likelihood inference is valid

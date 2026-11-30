@@ -279,6 +279,7 @@ $\lambda_1 = 0.9$/yr, RR $= 0.75$, $k = 0.8$, 18-month cap, 90% power. Protocol:
 
 - 16 of 18 months implies **~15%** annual dropout, not 10%: `dropout_rate_from_followup(16/12, 1.5)`.
 - Variable exposure loses information, captured by $Q = E[t^2]/E[t]^2$; exact information needs 463/arm, so common exposure (451) is too small.
+- The gsDesign Explorer web app offers the same conversion: *Dropout specified as* → *Average follow-up* (requires a maximum follow-up).
 
 :::: {.notes}
 **~1:30** — State one dropout assumption and derive the others. Use the calibrated dropout rate in `sample_size_nbinom()`; reserve the common-exposure calculation for reproducing PASS or published results. Inflation discards partial follow-up the NB likelihood uses. See the "Dropout assumptions" vignette.
