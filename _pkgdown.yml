@@ -16,6 +16,7 @@ reference:
       - print.sample_size_nbinom_result
       - summary.sample_size_nbinom_result
       - print.sample_size_nbinom_summary
+      - dropout_rate_from_followup
 
   - title: "Simulation"
     desc: >
