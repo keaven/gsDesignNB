@@ -168,7 +168,7 @@ characteristics that can be summarized with `summarize_gs_sim()` and `summarize_
 | Task | Primary functions | Main outputs |
 |:-----|:------------------|:-------------|
 | **Planning** | | |
-| Fixed design | `sample_size_nbinom()`, `compute_info_at_time()` | `sample_size_nbinom_result` with Wald or score-test sizing |
+| Fixed design | `sample_size_nbinom()`, `compute_info_at_time()`, `dropout_rate_from_followup()` | `sample_size_nbinom_result` with Wald or score-test sizing |
 | Calendar-time GS design | `gsNBCalendar()`, `toInteger()`, `gsBoundSummary()` | `gsNB` object with information and calendar timing |
 | **Data generation and interim construction** | | |
 | Recurrent-event data generation | `nb_sim()`, `nb_sim_seasonal()` | Subject-level event histories |
@@ -392,6 +392,42 @@ subject's counted events and observed exposure time enter the negative binomial 
 the log-exposure offset, making this an observed-exposure likelihood analysis rather than a
 complete-case analysis that discards early discontinuers.
 
+Protocols often state dropout in more than one way --- as an average follow-up, as an annual
+dropout proportion, or as a sample-size inflation factor --- and these descriptions are not
+interchangeable. With independent exponential dropout at hazard $\delta$ and a common potential
+follow-up $F$, exposure is $t = \min(D, F)$ with $E[t] = (1 - e^{-\delta F})/\delta$;
+`dropout_rate_from_followup()` inverts this relation to obtain $\delta$ from a stated average
+follow-up. Because per-subject information $\lambda t/(1 + k\lambda t)$ is concave in $t$, a given
+average exposure arising from dropout carries less information than the same exposure for every
+subject. `sample_size_nbinom()` captures this through the variance inflation factor
+$Q = E[t^2]/(E[t])^2$ described below. @tbl-dropout-conventions illustrates the consequences for a
+fictional design (control rate 0.9 events/year, rate ratio 0.75, $k = 0.8$, 18-month potential
+follow-up, 90% power, one-sided $\alpha = 0.025$) whose protocol states "an average follow-up of 16
+months, approximately equivalent to 10% annual dropout."
+
+| Dropout convention | Mean follow-up (months) | $Q$ | Total $N$ |
+|:-------------------|:-----------------------:|:---:|:---------:|
+| Common 16-month exposure (Zhu--Lakkis/PASS) | 16.0 | 1.000 | 902 |
+| Exponential dropout calibrated to a 16-month mean | 16.0 | 1.080 | 934 |
+| Exponential dropout at 10% per year | 16.6 | 1.053 | 904 |
+| Full 18-month follow-up inflated by $1/(1 - p_F)$, 10% per year | 18.0 | 1.000 | 992 |
+
+: Total sample size under four dropout conventions for a fictional design. A 16-month mean with
+an 18-month cap implies roughly 15% annual dropout, not 10%. The exact expected Fisher information
+under calibrated dropout requires 463 subjects per arm, versus 467 from the $Q$ approximation and
+451 from common exposure. {#tbl-dropout-conventions}
+
+Two points follow. First, the two halves of the protocol statement are inconsistent: a 16-month
+mean with an 18-month cap implies roughly 15% annual dropout. Second, treating the average as a
+common exposure understates the required sample size when that average arises from dropout, while
+inflating for all dropouts discards partial follow-up that the observed-exposure likelihood uses.
+We recommend stating one dropout assumption, deriving the others from it, and passing the calibrated
+`dropout_rate` to `sample_size_nbinom()`; the common-exposure calculation is mainly useful for
+reproducing published or PASS results. The `dropout-assumptions` vignette gives the full worked
+example. The conversion assumes a common potential follow-up; with staggered enrollment and an
+earlier calendar cutoff, accrual and trial duration must also be specified so that administrative
+censoring is modeled.
+
 Under an ignorable missing-data process --- missing at random (MAR) together with distinct
 parameters for the observation and outcome processes --- direct likelihood inference is valid
 without modelling the missingness mechanism [@rubin1976inference]. This includes the common
@@ -457,7 +493,8 @@ specified as a scalar. Accordingly, two analyses with similar event totals can c
 different information if follow-up or dispersion differs.
 
 This is the default `test_type = "wald"` calculation in `sample_size_nbinom()`. It is equivalent
-across the three primary references: Method 3 of @zhu2014sample (fixed sample size),
+across the three primary references: for common constant exposure, the true-rate variance method
+(Method 2 in the PASS implementation) of @zhu2014sample (fixed sample size),
 @friede2010blinded (blinded SSR), and @mutze2019group (group sequential designs). It is therefore
 the directly matched planning formula when the final analysis will be the Wald log-rate-ratio test.
 The practical difference from more familiar first-event formulas is that when the protocol imposes
@@ -977,6 +1014,7 @@ The package includes further worked examples that round out the software contrib
 | Seasonal recurrent-event simulation | `nb_sim_seasonal()`, `cut_data_by_date()` | Calendar-time variation in failure rates |
 | Completer-based monitoring | `cut_date_for_completers()`, `cut_completers()` | Interim looks keyed to completed follow-up |
 | Non-inferiority and super-superiority | `sample_size_nbinom(rr0 = ...)` | Alternative null hypotheses in the same design framework |
+| Dropout assumptions | `dropout_rate_from_followup()`, `sample_size_nbinom()` | Consistent conversion between average follow-up, dropout hazard, and inflation conventions |
 | Blinded-information diagnostics | `calculate_blinded_info()`, `estimate_nb_mom()` | Stability checks for sparse or unstable interims |
 | Verification studies | `nb_sim()`, `mutze_test()`, `sim_gs_nbinom()` | Simulation-based agreement checks for design formulas |
 These workflows are documented in the package vignettes so that the manuscript examples can remain

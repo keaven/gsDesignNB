@@ -107,6 +107,7 @@ articles:
   - title: "Design fundamentals"
     contents:
       - sample-size-nbinom
+      - dropout-assumptions
       - non-inferiority-example
 
   - title: "Simulation and validation"
