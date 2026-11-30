@@ -1,4 +1,4 @@
-# gsDesignNB 0.5.0
+# gsDesignNB 1.0.0
 
 - Aligned `gsNB()` and `gsNBCalendar()` defaults with gsDesign 4.0.0: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`; the default no longer depends on the installed gsDesign version and does not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
 - Added `gsNBPower()` for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (#40).
