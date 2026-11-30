@@ -1,10 +1,11 @@
 # gsDesignNB 1.0.0
 
-- Aligned `gsNB()` and `gsNBCalendar()` defaults with gsDesign 4.0.0: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`; the default no longer depends on the installed gsDesign version and does not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
+- Now requires gsDesign >= 4.0.0, and aligned `gsNB()` and `gsNBCalendar()` defaults with it: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`, so the defaults do not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
+- Fixed `toInteger()` for `gsNB` designs to store whole-number sample sizes exactly; floating-point error could leave the final sample size slightly off an integer, making simulations that enroll that many participants fail (#61).
 - Added `gsNBPower()` for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (#40).
 - Fixed `blinded_ssr()` to pass `event_gap` consistently to blinded nuisance estimation; gap-dependent sample-size re-estimates can change, while projected final information is returned without resizing enrollment (#40).
 - Added `gsNB()` with `gsDesign` information-fraction timing semantics, solving interim dates from expected information while keeping the final at the fixed design's calendar duration; `gsNBCalendar()` retains explicit calendar timing, and `sim_gs_nbinom()` can use either design's dates directly and reports planned and achieved information fractions (#55).
-- Now requires gsDesign >= 3.11.0, so the harm-bound arguments (`sfharm`, `sfharmparam`, `testUpper`, `testLower`, `testHarm`) are passed to `gsDesign::gsDesign()` unconditionally (#53).
+- Harm-bound arguments (`sfharm`, `sfharmparam`, `testUpper`, `testLower`, `testHarm`) are now passed to `gsDesign::gsDesign()` unconditionally (#53).
 - Switched the test suite from testthat to testit, removing the testthat dependency (#53).
 
 # gsDesignNB 0.4.0

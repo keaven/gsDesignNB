@@ -168,6 +168,21 @@ assert("toInteger.gsNB rounds final sample size", {
   (all.equal(gs_int$n1[k] + gs_int$n2[k], gs_int$n_total[k]))
 })
 
+assert("toInteger.gsNB stores whole-number sample sizes exactly", {
+  for (accrual in list(c(rate = 7, duration = 3), c(rate = 13, duration = 1))) {
+    fixed <- sample_size_nbinom(
+      lambda1 = 0.5, lambda2 = 0.325, dispersion = 0.3, power = NULL,
+      accrual_rate = accrual[["rate"]], accrual_duration = accrual[["duration"]],
+      trial_duration = accrual[["duration"]] + 3, max_followup = 3
+    )
+    design <- toInteger(gsNB(fixed))
+    n_final <- design$n_total[design$k]
+    (n_final == round(n_final))
+    # Analyses after enrollment ends have exactly the final sample size.
+    (design$n_total[design$T >= accrual[["duration"]]] == n_final)
+  }
+})
+
 assert("toInteger.gsNB respects ratio", {
   nb_ss <- sample_size_nbinom(
     lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
@@ -555,23 +570,19 @@ assert("explicit astar = 1 - alpha reproduces the earlier type 5 and 6 default",
 })
 
 assert("explicit astar = 0 passes the gsDesign deprecation warning through", {
-  skip <- utils::packageVersion("gsDesign") < "4.0.0"
-  if (!skip) {
-    fixed <- sample_size_nbinom(
-      lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
-      accrual_rate = 10, accrual_duration = 20, trial_duration = 24
-    )
-    classes <- character()
-    withCallingHandlers(
-      gsNB(fixed, k = 3, test.type = 7, astar = 0),
-      warning = function(w) {
-        classes <<- c(classes, class(w))
-        invokeRestart("muffleWarning")
-      }
-    )
-    ("gsDesign_astar_zero_deprecated" %in% classes)
-  }
-  TRUE
+  fixed <- sample_size_nbinom(
+    lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+    accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+  )
+  classes <- character()
+  withCallingHandlers(
+    gsNB(fixed, k = 3, test.type = 7, astar = 0),
+    warning = function(w) {
+      classes <<- c(classes, class(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  ("gsDesign_astar_zero_deprecated" %in% classes)
 })
 
 assert("gsNB validates information timing as gsDesign does", {

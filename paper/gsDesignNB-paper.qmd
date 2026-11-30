@@ -1291,8 +1291,7 @@ The **gsDesignNB** package is available from CRAN at
 <https://keaven.github.io/gsDesignNB/>. This paper describes version 1.0.0. Until that version is
 on CRAN, some functions and defaults described here, such as `gsNB()` and `gsNBPower()`, require
 the development version from GitHub, for example via `remotes::install_github("keaven/gsDesignNB")`.
-The package requires R $\geq$ 4.1.0 and **gsDesign** $\geq$ 3.11.0, is compatible with
-**gsDesign** 4.0.0, and depends primarily
+The package requires R $\geq$ 4.1.0 and **gsDesign** $\geq$ 4.0.0, and depends primarily
 on R [@R-base], **gsDesignNB** [@R-gsDesignNB], **gsDesign** [@R-gsDesign],
 **data.table** [@R-data.table], **simtrial** [@R-simtrial], and **MASS** [@MASS].
 Figures and rendered package documentation use **ggplot2** [@ggplot2], **scales** [@R-scales],
