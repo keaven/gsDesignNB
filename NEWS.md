@@ -1,4 +1,4 @@
-# gsDesignNB 0.5.0
+# gsDesignNB 1.0.0
 
 - Added `dropout_rate_from_followup()` for calibrating exponential dropout under a common follow-up cap, added a published PASS sample-size regression benchmark, and corrected the Wald method number in the function documentation (#58).
 - Added a "Dropout assumptions" vignette comparing common-exposure, calibrated-dropout, annual-dropout, and inflation-factor conventions, with matching paper and slide content (#58).
