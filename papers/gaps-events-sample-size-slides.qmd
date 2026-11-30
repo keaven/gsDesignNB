@@ -1,8 +1,15 @@
 ---
 title: "Negative Binomial Group Sequential Designs"
 subtitle: "Recurrent-event outcomes and information-based SSR in gsDesignNB"
-author: "Keaven M. Anderson, Hongtao Zhang, Andrea Maes"
-institute: "Merck & Co., Inc., Rahway, NJ, USA"
+author:
+  - name: Keaven M. Anderson
+    affiliations: Merck & Co., Inc., Rahway, NJ, USA
+  - name: Hongtao Zhang
+    affiliations: CSL Behring, King of Prussia, PA 19406
+  - name: Nan Xiao
+    affiliations: Merck & Co., Inc., Rahway, NJ, USA
+  - name: Andrea Maes
+    affiliations: Merck & Co., Inc., Rahway, NJ, USA
 date: today
 format:
   revealjs:

@@ -14,7 +14,7 @@ author:
     orcid: 0000-0001-8008-4053
   - name: Nan Xiao
     affiliation:
-      name: Independent researcher
+      name: Merck & Co., Inc., Rahway, NJ, USA
   - name: Andrea Maes
     affiliation:
       name: Merck & Co., Inc., Rahway, NJ, USA
