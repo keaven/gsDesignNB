@@ -188,7 +188,8 @@ number streams for larger Monte Carlo studies.
 
 To make the workflow concrete, consider a recurrent-event superiority trial.
 The control-arm event rate is 0.5 events/month, the target rate ratio is 0.70,
-the dispersion is $k = 0.5$, maximum follow-up is 12 months, annual dropout is 10%, and the
+the dispersion is $k = 0.5$, maximum follow-up is 12 months, the exponential dropout hazard is 0.10
+per year (about 9.5% of participants dropping out within a year), and the
 endpoint counts only events separated by at least 20 days. Accrual is piecewise, with 12
 participants/month for the first 6 months and 24 participants/month for the next 6 months. The
 planned analysis uses the score test with one-sided $\alpha = 0.025$ and 90% power.
@@ -208,7 +209,7 @@ ex_fixed <- sample_size_nbinom(
   accrual_rate = c(12, 24),   # relative enrollment rates (ramp-up)
   accrual_duration = c(6, 6), # duration of each accrual period (months)
   trial_duration = 24,        # total study duration (months)
-  dropout_rate = 0.10 / 12,   # monthly dropout rate (10% annual)
+  dropout_rate = 0.10 / 12,   # monthly dropout hazard (0.10/year)
   max_followup = 12,          # maximum per-subject follow-up (months)
   event_gap = 20 / 30.4375,   # 20-day minimum gap between counted events
   test_type = "score"         # score-test sizing
@@ -1278,8 +1279,8 @@ Figures and rendered package documentation use **ggplot2** [@ggplot2], **scales*
 
 The source distribution includes vignettes for fixed-design NB sample size calculation, calendar-time
 GS simulation, end-to-end SSR, the larger SSR simulation study, blinded-information diagnostics,
-seasonal simulation, completer-based interims, non-inferiority design, and verification of the
-planning formulas against simulation. We treat these articles as supplementary material for the
+seasonal simulation, completer-based interims, non-inferiority design, dropout assumptions, and
+verification of the planning formulas against simulation. We treat these articles as supplementary material for the
 paper: the manuscript gives the design rationale, selected tables, and interpretation, while the
 package articles provide the fuller grids, code paths, and rendered results. The larger simulation
 articles in the installed package use compact precomputed summaries; the full trial-level Monte
