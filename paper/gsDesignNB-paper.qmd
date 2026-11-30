@@ -134,8 +134,9 @@ The **gsDesignNB** package for R provides an integrated toolkit for these tasks:
 
 1. Sample size and power for fixed designs with flexible enrollment, dropout, follow-up truncation,
    protocol event gaps, and either Wald or score-test sizing.
-2. Calendar-time group sequential designs that inherit spending-function infrastructure from the
-   **gsDesign** package [@JTBook].
+2. Group sequential designs with calendar-time or information-fraction analysis timing that inherit
+   spending-function infrastructure from the **gsDesign** package [@JTBook], together with
+   asymptotic power for a fixed-size design under changed assumptions.
 3. Blinded and unblinded information estimation together with blinded and unblinded SSR
    [@friede2010blinded; @mutze2019group], with a
    disciplined maximum likelihood / method-of-moments fallback scheme that keeps Wald and score
@@ -174,12 +175,14 @@ characteristics that can be summarized with `summarize_gs_sim()` and `summarize_
 | **Planning** | | |
 | Fixed design | `sample_size_nbinom()`, `compute_info_at_time()` | `sample_size_nbinom_result` with Wald or score-test sizing |
 | Calendar-time GS design | `gsNBCalendar()`, `toInteger()`, `gsBoundSummary()` | `gsNB` object with information and calendar timing |
+| Information-fraction GS design | `gsNB()` | `gsNB` object with interim dates solved from planned information fractions |
 | **Data generation and interim construction** | | |
 | Recurrent-event data generation | `nb_sim()`, `nb_sim_seasonal()` | Subject-level event histories |
 | Interim data construction | `cut_data_by_date()`, `get_cut_date()`, `get_analysis_date()`, `cut_completers()` | One row per randomized subject with events and exposure |
 | **Inference and monitoring** | | |
 | Interim inference and information | `mutze_test()`, `calculate_blinded_info()`, `estimate_nb_mom()` | Wald or score statistics and blinded/unblinded information estimates |
 | GS operating-characteristic simulation | `sim_gs_nbinom()`, `check_gs_bound()`, `summarize_gs_sim()` | Boundary-crossing summaries |
+| Scenario power | `gsNBPower()` | Asymptotic power, futility and harm probabilities, and expected resources without resizing |
 | **Adaptive designs** | | |
 | Adaptive simulation | `blinded_ssr()`, `unblinded_ssr()`, `sim_ssr_nbinom()`, `summarize_ssr_sim()` | Adapted sample sizes and SSR summaries |
 
@@ -1282,9 +1285,14 @@ functions but a coherent interface for recurrent-event trial planning and evalua
 
 ## Reproducibility and software availability
 
-The **gsDesignNB** package is available on GitHub at
-<https://github.com/keaven/gsDesignNB> with documentation at
-<https://keaven.github.io/gsDesignNB/>. The package requires R $\geq$ 4.1.0 and depends primarily
+The **gsDesignNB** package is available from CRAN at
+<https://CRAN.R-project.org/package=gsDesignNB> and from GitHub at
+<https://github.com/keaven/gsDesignNB>, with documentation at
+<https://keaven.github.io/gsDesignNB/>. This paper describes version 1.0.0. Until that version is
+on CRAN, some functions and defaults described here, such as `gsNB()` and `gsNBPower()`, require
+the development version from GitHub, for example via `remotes::install_github("keaven/gsDesignNB")`.
+The package requires R $\geq$ 4.1.0 and **gsDesign** $\geq$ 3.11.0, is compatible with
+**gsDesign** 4.0.0, and depends primarily
 on R [@R-base], **gsDesignNB** [@R-gsDesignNB], **gsDesign** [@R-gsDesign],
 **data.table** [@R-data.table], **simtrial** [@R-simtrial], and **MASS** [@MASS].
 Figures and rendered package documentation use **ggplot2** [@ggplot2], **scales** [@R-scales],
