@@ -21,17 +21,22 @@
 #'   Default is 4.
 #' @param alpha Type I error (one-sided). Default is 0.025.
 #' @param beta Type II error (1 - power). Default is 0.1.
-#' @param astar For test.type 5 or 6, allocated Type I error for the lower
-#'   bound. For test.type 7 or 8, total probability of crossing the harm bound
-#'   under the null. Default is 0 (set to `1 - alpha` internally when needed).
+#' @param astar For test.type 5 or 6, total null spending for the lower
+#'   bound. For test.type 7 or 8, total null spending for the harm bound.
+#'   Default is 0.1, matching `gsDesign` 4.0.0. Specify `astar = 1 - alpha` to
+#'   reproduce the earlier test.type 5 or 6 default, where the lower and upper
+#'   bounds meet at the final analysis. `astar = 0` is deprecated in
+#'   `gsDesign` 4.0.0 and triggers a warning from [gsDesign::gsDesign()].
+#'   Ignored for test.type 1 to 4.
 #' @param delta Standardized effect size. Default is 0 (computed from design).
 #' @param sfu Spending function for upper bound. Default is `gsDesign::sfHSD`.
 #' @param sfupar Parameter for upper spending function. Default is -4.
 #' @param sfl Spending function for lower bound. Default is `gsDesign::sfHSD`.
 #' @param sflpar Parameter for lower spending function. Default is -2.
 #' @param sfharm Spending function for the harm bound (test.type 7 or 8).
-#'   Default is `gsDesign::sfHSD`.
-#' @param sfharmparam Parameter for the harm spending function. Default is -2.
+#'   Default is `gsDesign::sfLDPocock`, matching `gsDesign` 4.0.0.
+#' @param sfharmparam Parameter for the harm spending function. Default is -2
+#'   (not used by `sfLDPocock`).
 #' @param testUpper Logical scalar or vector of length `k` specifying which
 #'   analyses include an upper (efficacy) bound. `TRUE` (default) means all
 #'   analyses. Where `FALSE`, the bound is inactive and displayed as `NA`.
@@ -119,13 +124,13 @@ gsNBCalendar <- function(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -187,13 +192,13 @@ gsNB <- function(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -219,13 +224,13 @@ gsNB <- function(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -798,6 +803,13 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
       exposure_at_risk2_at_analyses[i] <- res_i$exposure_at_risk_n2
       variance_at_analyses[i] <- res_i$variance
     }
+
+    # Rescaled accrual reproduces whole-number totals (the rounded final
+    # sample size, and interims after enrollment ends) only up to
+    # floating-point error; store them exactly so they can be used as counts.
+    whole <- abs(n_total_new - round(n_total_new)) <=
+      sqrt(.Machine$double.eps) * pmax(1, abs(n_total_new))
+    n_total_new[whole] <- round(n_total_new[whole])
 
     result$n_total <- n_total_new
     result$n1 <- n_total_new / (1 + ratio)
