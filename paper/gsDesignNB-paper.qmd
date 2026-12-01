@@ -1043,6 +1043,7 @@ The package includes further worked examples that round out the software contrib
 | Dropout assumptions | `dropout_rate_from_followup()`, `sample_size_nbinom()` | Consistent conversion between average follow-up, dropout hazard, and inflation conventions |
 | Blinded-information diagnostics | `calculate_blinded_info()`, `estimate_nb_mom()` | Stability checks for sparse or unstable interims |
 | Verification studies | `nb_sim()`, `mutze_test()`, `sim_gs_nbinom()` | Simulation-based agreement checks for design formulas |
+| AI-assisted workflows | `ai-skills` vignette and the `SKILL.md` workflow guide | Package-native steps for AI coding assistants, without replacing documentation or statistical review |
 These workflows are documented in the package vignettes so that the manuscript examples can remain
 brief while the installed package still serves as the full replication resource.
 
@@ -1406,5 +1407,13 @@ running new simulations. It includes only production checkpoints whose recorded 
 fingerprints match the current monitoring implementation and reports missing scenario coverage.
 The `group-sequential-power` and `group-sequential-power-study` articles provide the asymptotic
 workflow and qualified simulation evidence, respectively.
+
+## Use of AI tools {.unnumbered}
+
+Several large language models from Anthropic, OpenAI, and Google, used primarily through GitHub
+Copilot, assisted in developing the software, its documentation, and this manuscript, including
+code, tests, vignettes, and draft text. The authors reviewed, tested, and validated all such
+contributions and take full responsibility for the content. The claims in this paper rest on the
+package's documented methods, tests, and simulation evidence.
 
 ## References {.unnumbered}
