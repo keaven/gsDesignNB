@@ -1,5 +1,5 @@
 Package: gsDesignNB
-Version: 0.4.2
+Version: 0.4.3
 Title: Sample Size and Simulation for Negative Binomial Outcomes
 Authors@R: c(
     person("Keaven", "Anderson", email = "keaven_anderson@merck.com", role = c("aut", "cre")),
@@ -29,7 +29,7 @@ Depends:
     R (>= 4.1.0)
 Imports:
     data.table,
-    gsDesign (>= 3.11.0),
+    gsDesign (>= 4.0.0),
     simtrial,
     stats,
     MASS
@@ -47,6 +47,8 @@ Suggests:
     future,
     future.apply,
     gridExtra
+Remotes:
+    keaven/gsDesign
 VignetteBuilder: litedown
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.0.0
