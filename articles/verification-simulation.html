@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -735,17 +735,18 @@ dispersion (<span class="math inline">\(k &gt; 0\)</span>) and the event
 gap (<span class="math inline">\(g &gt; 0\)</span>) are nonzero. When
 either is zero, the corrected and naive formulas produce identical
 sample sizes.</p>
-<p>To assess the correction’s impact across a range of realistic
-parameter combinations, we ran a simulation sweep with 10,000 replicates
-per scenario. For each scenario, trials were simulated at the corrected
-sample size (<span class="math inline">\(n_\text{corr}\)</span>), and
-results were also extracted for the first <span class="math inline">\(n_\text{naive}\)</span> subjects (the uncorrected
-sample size). Because both analyses use the same simulated data, the
-<strong>paired</strong> comparison is very precise.</p>
+<p>The broad study covers 64 scenarios: control rates 0.3, 0.5, 1.0, and
+2.0 events/month; dispersion 0.1, 0.3, 0.5, and 1.0; and gaps of 10, 20,
+30, and 45 days. It uses RR = 0.70, one-sided alpha = 0.025, 90% target
+power, 24 months of trial time, 12 months maximum follow-up, and
+piecewise ramp-up accrual. For each scenario, 3,500 trials are simulated
+at the corrected Wald sample size, and the first <span class="math inline">\(n_\text{naive}\)</span> subjects provide the
+naive-design analysis on the same data. This is a separate study from
+the paper’s historical four-scenario, 10,000-replicate table.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sweep_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"scenario_sweep_results.rds"</span>, package <span class="op">=</span> <span class="st">"gsDesignNB"</span><span class="op">)</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="va">sweep_file</span> <span class="op">==</span> <span class="st">""</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"../inst/extdata/scenario_sweep_results.rds"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">sweep_file</span> <span class="op">&lt;-</span> <span class="st">"../inst/extdata/scenario_sweep_results.rds"</span></span>
+<code class="sourceCode R"><span><span class="va">sweep_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"jensen_broad_sweep_results.rds"</span>, package <span class="op">=</span> <span class="st">"gsDesignNB"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"../inst/extdata/jensen_broad_sweep_results.rds"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">sweep_file</span> <span class="op">&lt;-</span> <span class="st">"../inst/extdata/jensen_broad_sweep_results.rds"</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">has_sweep</span> <span class="op">&lt;-</span> <span class="va">sweep_file</span> <span class="op">!=</span> <span class="st">""</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="va">has_sweep</span><span class="op">)</span> <span class="op">{</span></span>
@@ -753,7 +754,7 @@ sample size). Because both analyses use the same simulated data, the
 <span><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sweep_display</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  Scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"k = %.1f, gap = %d days"</span>, <span class="va">sweep</span><span class="op">$</span><span class="va">k</span>, <span class="va">sweep</span><span class="op">$</span><span class="va">gap_days</span><span class="op">)</span>,</span>
+<span>  Scenario <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"rate = %.1f, k = %.1f, gap = %d days"</span>, <span class="va">sweep</span><span class="op">$</span><span class="va">lambda1</span>, <span class="va">sweep</span><span class="op">$</span><span class="va">k</span>, <span class="va">sweep</span><span class="op">$</span><span class="va">gap_days</span><span class="op">)</span>,</span>
 <span>  `n (corrected)` <span class="op">=</span> <span class="va">sweep</span><span class="op">$</span><span class="va">n_corrected</span>,</span>
 <span>  `n (naive)` <span class="op">=</span> <span class="va">sweep</span><span class="op">$</span><span class="va">n_naive</span>,</span>
 <span>  `Extra subjects` <span class="op">=</span> <span class="va">sweep</span><span class="op">$</span><span class="va">n_diff</span>,</span>
@@ -767,7 +768,7 @@ sample size). Because both analyses use the same simulated data, the
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt.html" class="external-link">lt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_header.html" class="external-link">lt_header</a></span><span class="op">(</span></span>
 <span>    title <span class="op">=</span> <span class="st">"Impact of Jensen Correction Across Scenarios"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"10,000 replicates per scenario; power difference is paired (95% CI)"</span></span>
+<span>    subtitle <span class="op">=</span> <span class="st">"64 scenarios, 3,500 replicates each; Wald power difference is paired (95% CI)"</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_format.html" class="external-link">lt_format</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Power (corrected)"</span>, <span class="st">"Power (naive)"</span><span class="op">)</span>, decimals <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/lt/man/lt_label.html" class="external-link">lt_label</a></span><span class="op">(</span></span>
@@ -779,19 +780,842 @@ sample size). Because both analyses use the same simulated data, the
 <span>    `Power (naive)` <span class="op">=</span> <span class="st">"Power (naive)"</span>,</span>
 <span>    Difference <span class="op">=</span> <span class="st">"Diff (pp) ± 95% CI"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"**Key findings:**\n\n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"*   The corrected design achieves power at or above the 90% target in **all** scenarios.\n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"*   The naive design falls below 90% in **three of four** scenarios, with the shortfall increasing as $k$ and $g$ grow.\n"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   The largest paired power difference is %.1f percentage points ($k = %.1f$, gap = %d days), "</span>,</span>
+<script>((window.LT=window.LT||{}).q=window.LT.q||[]).push({s:document.currentScript,d:
+{
+  "data": {
+    "Scenario": ["rate = 1.0, k = 1.0, gap = 30 days", "rate = 2.0, k = 1.0, gap = 20 days", "rate = 0.5, k = 1.0, gap = 45 days", "rate = 1.0, k = 1.0, gap = 45 days", "rate = 2.0, k = 1.0, gap = 10 days", "rate = 1.0, k = 1.0, gap = 20 days", "rate = 2.0, k = 1.0, gap = 30 days", "rate = 0.5, k = 1.0, gap = 30 days", "rate = 0.3, k = 1.0, gap = 45 days", "rate = 2.0, k = 1.0, gap = 45 days", "rate = 1.0, k = 1.0, gap = 10 days", "rate = 0.5, k = 1.0, gap = 20 days", "rate = 0.3, k = 1.0, gap = 30 days", "rate = 0.3, k = 1.0, gap = 20 days", "rate = 1.0, k = 0.5, gap = 30 days", "rate = 2.0, k = 0.5, gap = 20 days", "rate = 0.5, k = 0.5, gap = 45 days", "rate = 0.5, k = 1.0, gap = 10 days", "rate = 1.0, k = 0.5, gap = 45 days", "rate = 2.0, k = 0.5, gap = 10 days", "rate = 1.0, k = 0.5, gap = 20 days", "rate = 2.0, k = 0.5, gap = 30 days", "rate = 0.5, k = 0.5, gap = 30 days", "rate = 0.3, k = 0.5, gap = 45 days", "rate = 2.0, k = 0.5, gap = 45 days", "rate = 1.0, k = 0.5, gap = 10 days", "rate = 0.5, k = 0.5, gap = 20 days", "rate = 0.3, k = 0.5, gap = 30 days", "rate = 0.3, k = 1.0, gap = 10 days", "rate = 1.0, k = 0.3, gap = 30 days", "rate = 2.0, k = 0.3, gap = 20 days", "rate = 0.5, k = 0.3, gap = 45 days", "rate = 1.0, k = 0.3, gap = 45 days", "rate = 2.0, k = 0.3, gap = 10 days", "rate = 1.0, k = 0.3, gap = 20 days", "rate = 0.3, k = 0.5, gap = 20 days", "rate = 2.0, k = 0.3, gap = 30 days", "rate = 0.5, k = 0.3, gap = 30 days", "rate = 0.3, k = 0.3, gap = 45 days", "rate = 0.5, k = 0.5, gap = 10 days", "rate = 2.0, k = 0.3, gap = 45 days", "rate = 1.0, k = 0.3, gap = 10 days", "rate = 0.5, k = 0.3, gap = 20 days", "rate = 0.3, k = 0.3, gap = 30 days", "rate = 0.3, k = 0.3, gap = 20 days", "rate = 0.3, k = 0.5, gap = 10 days", "rate = 0.5, k = 0.3, gap = 10 days", "rate = 1.0, k = 0.1, gap = 30 days", "rate = 2.0, k = 0.1, gap = 20 days", "rate = 0.3, k = 0.3, gap = 10 days", "rate = 0.5, k = 0.1, gap = 45 days", "rate = 1.0, k = 0.1, gap = 45 days", "rate = 2.0, k = 0.1, gap = 10 days", "rate = 1.0, k = 0.1, gap = 20 days", "rate = 2.0, k = 0.1, gap = 30 days", "rate = 0.5, k = 0.1, gap = 30 days", "rate = 0.3, k = 0.1, gap = 45 days", "rate = 2.0, k = 0.1, gap = 45 days", "rate = 1.0, k = 0.1, gap = 10 days", "rate = 0.5, k = 0.1, gap = 20 days", "rate = 0.3, k = 0.1, gap = 30 days", "rate = 0.3, k = 0.1, gap = 20 days", "rate = 0.5, k = 0.1, gap = 10 days", "rate = 0.3, k = 0.1, gap = 10 days"],
+    "n (corrected)": [426, 392, 490, 446, 378, 412, 402, 466, 542, 418, 396, 450, 516, 498, 244, 214, 300, 432, 260, 202, 232, 224, 282, 348, 238, 220, 270, 330, 478, 172, 142, 224, 188, 132, 162, 316, 152, 208, 274, 256, 168, 150, 198, 256, 244, 302, 186, 100, 72, 232, 150, 116, 62, 90, 82, 136, 198, 96, 80, 126, 184, 172, 116, 162],
+    "n (naive)": [406, 378, 456, 420, 370, 396, 388, 442, 502, 402, 388, 432, 488, 478, 236, 208, 284, 422, 250, 198, 226, 218, 270, 332, 232, 216, 260, 318, 468, 168, 140, 216, 182, 130, 158, 308, 150, 202, 264, 252, 164, 148, 192, 250, 240, 298, 184, 98, 72, 230, 148, 114, 62, 90, 82, 134, 196, 96, 80, 124, 180, 172, 114, 162],
+    "Extra subjects": [20, 14, 34, 26, 8, 16, 14, 24, 40, 16, 8, 18, 28, 20, 8, 6, 16, 10, 10, 4, 6, 6, 12, 16, 6, 4, 10, 12, 10, 4, 2, 8, 6, 2, 4, 8, 2, 6, 10, 4, 4, 2, 6, 6, 4, 4, 2, 2, 0, 2, 2, 2, 0, 0, 0, 2, 2, 0, 0, 2, 4, 0, 2, 0],
+    "Power (corrected)": [0.910571428571429, 0.910285714285714, 0.910285714285714, 0.910857142857143, 0.910285714285714, 0.924, 0.910571428571429, 0.913714285714286, 0.919142857142857, 0.911142857142857, 0.905428571428571, 0.912285714285714, 0.918285714285714, 0.908285714285714, 0.907714285714286, 0.916, 0.908285714285714, 0.905714285714286, 0.908285714285714, 0.912571428571429, 0.906, 0.912857142857143, 0.917142857142857, 0.911428571428571, 0.914857142857143, 0.906, 0.916, 0.911428571428571, 0.912, 0.906, 0.9, 0.904, 0.899142857142857, 0.909142857142857, 0.915142857142857, 0.908857142857143, 0.914285714285714, 0.913714285714286, 0.916571428571429, 0.907714285714286, 0.909428571428571, 0.917142857142857, 0.899714285714286, 0.902285714285714, 0.914571428571429, 0.896285714285714, 0.912857142857143, 0.911428571428571, 0.915142857142857, 0.909714285714286, 0.907428571428571, 0.906571428571429, 0.898285714285714, 0.913714285714286, 0.916285714285714, 0.904, 0.903142857142857, 0.918, 0.900857142857143, 0.907714285714286, 0.916285714285714, 0.904857142857143, 0.918285714285714, 0.900285714285714],
+    "Power (naive)": [0.899142857142857, 0.905428571428571, 0.889714285714286, 0.896285714285714, 0.908, 0.915428571428571, 0.900285714285714, 0.892571428571429, 0.903142857142857, 0.898857142857143, 0.901142857142857, 0.903142857142857, 0.904285714285714, 0.898571428571429, 0.899142857142857, 0.903714285714286, 0.890857142857143, 0.896857142857143, 0.896285714285714, 0.907428571428571, 0.895142857142857, 0.908285714285714, 0.907714285714286, 0.894857142857143, 0.909714285714286, 0.9, 0.905428571428571, 0.902571428571429, 0.904571428571429, 0.902, 0.894857142857143, 0.895714285714286, 0.894571428571429, 0.902571428571429, 0.908285714285714, 0.901142857142857, 0.912857142857143, 0.910571428571429, 0.91, 0.902, 0.903428571428571, 0.912571428571429, 0.892571428571429, 0.895428571428571, 0.905142857142857, 0.89, 0.909142857142857, 0.908571428571429, 0.915142857142857, 0.906571428571429, 0.905142857142857, 0.903714285714286, 0.898285714285714, 0.913714285714286, 0.916285714285714, 0.900857142857143, 0.902285714285714, 0.918, 0.900857142857143, 0.900857142857143, 0.911428571428571, 0.904857142857143, 0.910571428571429, 0.900285714285714],
+    "Difference": ["1.14 ± 0.60", "0.49 ± 0.56", "2.06 ± 0.62", "1.46 ± 0.57", "0.23 ± 0.47", "0.86 ± 0.55", "1.03 ± 0.54", "2.11 ± 0.61", "1.60 ± 0.67", "1.23 ± 0.58", "0.43 ± 0.45", "0.91 ± 0.56", "1.40 ± 0.59", "0.97 ± 0.58", "0.86 ± 0.52", "1.23 ± 0.46", "1.74 ± 0.62", "0.89 ± 0.52", "1.20 ± 0.56", "0.51 ± 0.47", "1.09 ± 0.49", "0.46 ± 0.47", "0.94 ± 0.54", "1.66 ± 0.60", "0.51 ± 0.51", "0.60 ± 0.44", "1.06 ± 0.54", "0.89 ± 0.52", "0.74 ± 0.45", "0.40 ± 0.45", "0.51 ± 0.41", "0.83 ± 0.57", "0.46 ± 0.57", "0.66 ± 0.43", "0.69 ± 0.51", "0.77 ± 0.50", "0.14 ± 0.37", "0.31 ± 0.48", "0.66 ± 0.59", "0.57 ± 0.40", "0.60 ± 0.46", "0.46 ± 0.38", "0.71 ± 0.53", "0.69 ± 0.47", "0.94 ± 0.41", "0.63 ± 0.43", "0.37 ± 0.38", "0.29 ± 0.51", "0.00 ± 0.00", "0.31 ± 0.38", "0.23 ± 0.42", "0.29 ± 0.43", "0.00 ± 0.00", "0.00 ± 0.00", "0.00 ± 0.00", "0.31 ± 0.43", "0.09 ± 0.40", "0.00 ± 0.00", "0.00 ± 0.00", "0.69 ± 0.45", "0.49 ± 0.45", "0.00 ± 0.00", "0.77 ± 0.40", "0.00 ± 0.00"]
+  },
+  "ops": [
+    {
+      "type": "fmt_number",
+      "columns": ["Power (corrected)", "Power (naive)"],
+      "decimals": 4
+    },
+    {
+      "type": "label",
+      "labels": {
+        "Scenario": "Scenario",
+        "n (corrected)": "n (corr.)",
+        "n (naive)": "n (naive)",
+        "Extra subjects": "Δn",
+        "Power (corrected)": "Power (corr.)",
+        "Power (naive)": "Power (naive)",
+        "Difference": "Diff (pp) ± 95% CI"
+      }
+    }
+  ],
+  "header": {
+    "title": "Impact of Jensen Correction Across Scenarios",
+    "subtitle": "64 scenarios, 3,500 replicates each; Wald power difference is paired (95% CI)"
+  }
+}
+})</script><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"**Key findings:**\n\n"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>Key findings:</strong></p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   Corrected-design Wald power ranges from %.3f to %.3f; some cells overshoot the target.\n"</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_corrected</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_corrected</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>Corrected-design Wald power ranges from 0.896 to 0.924; some cells
+overshoot the target.</li>
+</ul>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   The naive design has observed power below 90%% in %d of %d cells. This is a point-estimate comparison, not a significance test.\n"</span>,</span>
+<span>            <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_naive</span> <span class="op">&lt;</span> <span class="fl">0.9</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>The naive design has observed power below 90% in 19 of 64 cells.
+This is a point-estimate comparison, not a significance test.</li>
+</ul>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   The largest paired power difference is %.1f percentage points ($k = %.1f$, gap = %d days), "</span>,</span>
 <span>    <span class="fl">100</span> <span class="op">*</span> <span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    <span class="va">sweep</span><span class="op">$</span><span class="va">k</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>    <span class="va">sweep</span><span class="op">$</span><span class="va">gap_days</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"where the corrected design adds %d subjects.\n"</span>,</span>
-<span>    <span class="va">sweep</span><span class="op">$</span><span class="va">n_diff</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   All paired differences are statistically significant (discordant pair ratios range from %.1f:1 to %.1f:1 in favor of the corrected design).\n"</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">corr_only</span> <span class="op">/</span> <span class="va">sweep</span><span class="op">$</span><span class="va">naive_only</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">corr_only</span> <span class="op">/</span> <span class="va">sweep</span><span class="op">$</span><span class="va">naive_only</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>    <span class="va">sweep</span><span class="op">$</span><span class="va">gap_days</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>The largest paired power difference is 2.1 percentage points (<span class="math inline">\(k = 1.0\)</span>, gap = 30 days),</li>
+</ul>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"where the corrected design adds %d subjects.\n"</span>,</span>
+<span>    <span class="va">sweep</span><span class="op">$</span><span class="va">n_diff</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>where the corrected design adds 24 subjects.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"*   Paired normal-approximation intervals exclude zero in %d of %d cells; small corrections are not uniformly distinguishable from Monte Carlo noise.\n"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">$</span><span class="va">power_diff</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="va">sweep</span><span class="op">$</span><span class="va">power_diff_se</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sweep</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<ul>
+<li>Paired normal-approximation intervals exclude zero in 41 of 64
+cells; small corrections are not uniformly distinguishable from Monte
+Carlo noise.</li>
+</ul>
+<div class="section level3">
+<h3 id="broad-sweep-wald-and-score-calibration">Broad-sweep Wald and score calibration<a class="anchor" aria-label="anchor" href="#broad-sweep-wald-and-score-calibration"></a>
+</h3>
+<p>A separate cache evaluates both final tests at corrected and naive
+Wald sample sizes. It contains 3,500 power and 3,500 null replicates per
+cell, so its null estimates are less precise than the
+20,000-null-replicate score-versus-Wald factorial study. Correcting the
+event-gap approximation does not itself correct a test’s null
+distribution or guarantee the score test’s target power.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">score_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"jensen_score_broad_sweep_results.rds"</span>, package <span class="op">=</span> <span class="st">"gsDesignNB"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="st">"../inst/extdata/jensen_score_broad_sweep_results.rds"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">score_file</span> <span class="op">&lt;-</span> <span class="st">"../inst/extdata/jensen_score_broad_sweep_results.rds"</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">score_sweep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="va">score_file</span><span class="op">)</span></span>
+<span><span class="va">score_display</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  `Control rate` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">lambda1</span>, Dispersion <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">k</span>,</span>
+<span>  `Gap (days)` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">gap_days</span>,</span>
+<span>  `Wald power` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">power_wald_corrected</span>,</span>
+<span>  `Score power` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">power_score_corrected</span>,</span>
+<span>  `Score power MCSE` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">se_power_score_corrected</span>,</span>
+<span>  `Wald null rejection` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">type1_wald_corrected</span>,</span>
+<span>  `Score null rejection` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">type1_score_corrected</span>,</span>
+<span>  `Score null MCSE` <span class="op">=</span> <span class="va">score_sweep</span><span class="op">$</span><span class="va">se_type1_score_corrected</span>, check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">score_display</span>, digits <span class="op">=</span> <span class="fl">4</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Broad-sweep calibration at corrected Wald sample sizes; 3,500 replicates per truth and cell"</span><span class="op">)</span></span></code></pre></div>
+<table style="width:100%;" class="table">
+<caption>Broad-sweep calibration at corrected Wald sample sizes; 3,500
+replicates per truth and cell</caption>
+<colgroup>
+<col width="9%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
+<col width="9%">
+<col width="12%">
+<col width="15%">
+<col width="15%">
+<col width="12%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">Control rate</th>
+<th align="right">Dispersion</th>
+<th align="right">Gap (days)</th>
+<th align="right">Wald power</th>
+<th align="right">Score power</th>
+<th align="right">Score power MCSE</th>
+<th align="right">Wald null rejection</th>
+<th align="right">Score null rejection</th>
+<th align="right">Score null MCSE</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">1.0</td>
+<td align="right">30</td>
+<td align="right">0.9111</td>
+<td align="right">0.8826</td>
+<td align="right">0.0054</td>
+<td align="right">0.0326</td>
+<td align="right">0.0217</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">1.0</td>
+<td align="right">20</td>
+<td align="right">0.9103</td>
+<td align="right">0.8914</td>
+<td align="right">0.0053</td>
+<td align="right">0.0303</td>
+<td align="right">0.0249</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">1.0</td>
+<td align="right">45</td>
+<td align="right">0.9117</td>
+<td align="right">0.8789</td>
+<td align="right">0.0055</td>
+<td align="right">0.0280</td>
+<td align="right">0.0160</td>
+<td align="right">0.0021</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">1.0</td>
+<td align="right">45</td>
+<td align="right">0.9151</td>
+<td align="right">0.8806</td>
+<td align="right">0.0055</td>
+<td align="right">0.0257</td>
+<td align="right">0.0174</td>
+<td align="right">0.0022</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">1.0</td>
+<td align="right">10</td>
+<td align="right">0.9149</td>
+<td align="right">0.9054</td>
+<td align="right">0.0049</td>
+<td align="right">0.0263</td>
+<td align="right">0.0217</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">1.0</td>
+<td align="right">20</td>
+<td align="right">0.9109</td>
+<td align="right">0.8934</td>
+<td align="right">0.0052</td>
+<td align="right">0.0249</td>
+<td align="right">0.0163</td>
+<td align="right">0.0021</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">1.0</td>
+<td align="right">30</td>
+<td align="right">0.9089</td>
+<td align="right">0.8791</td>
+<td align="right">0.0055</td>
+<td align="right">0.0363</td>
+<td align="right">0.0280</td>
+<td align="right">0.0028</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">1.0</td>
+<td align="right">30</td>
+<td align="right">0.9126</td>
+<td align="right">0.8869</td>
+<td align="right">0.0054</td>
+<td align="right">0.0283</td>
+<td align="right">0.0211</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">1.0</td>
+<td align="right">45</td>
+<td align="right">0.9034</td>
+<td align="right">0.8711</td>
+<td align="right">0.0057</td>
+<td align="right">0.0297</td>
+<td align="right">0.0186</td>
+<td align="right">0.0023</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">1.0</td>
+<td align="right">45</td>
+<td align="right">0.9040</td>
+<td align="right">0.8580</td>
+<td align="right">0.0059</td>
+<td align="right">0.0357</td>
+<td align="right">0.0200</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">1.0</td>
+<td align="right">10</td>
+<td align="right">0.9140</td>
+<td align="right">0.9020</td>
+<td align="right">0.0050</td>
+<td align="right">0.0294</td>
+<td align="right">0.0246</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">1.0</td>
+<td align="right">20</td>
+<td align="right">0.8989</td>
+<td align="right">0.8831</td>
+<td align="right">0.0054</td>
+<td align="right">0.0309</td>
+<td align="right">0.0211</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">1.0</td>
+<td align="right">30</td>
+<td align="right">0.9203</td>
+<td align="right">0.8980</td>
+<td align="right">0.0051</td>
+<td align="right">0.0289</td>
+<td align="right">0.0209</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">1.0</td>
+<td align="right">20</td>
+<td align="right">0.9051</td>
+<td align="right">0.8849</td>
+<td align="right">0.0054</td>
+<td align="right">0.0274</td>
+<td align="right">0.0234</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.5</td>
+<td align="right">30</td>
+<td align="right">0.9071</td>
+<td align="right">0.8831</td>
+<td align="right">0.0054</td>
+<td align="right">0.0329</td>
+<td align="right">0.0254</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">0.5</td>
+<td align="right">20</td>
+<td align="right">0.9169</td>
+<td align="right">0.9000</td>
+<td align="right">0.0051</td>
+<td align="right">0.0177</td>
+<td align="right">0.0143</td>
+<td align="right">0.0020</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.5</td>
+<td align="right">45</td>
+<td align="right">0.9083</td>
+<td align="right">0.8763</td>
+<td align="right">0.0056</td>
+<td align="right">0.0303</td>
+<td align="right">0.0234</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">1.0</td>
+<td align="right">10</td>
+<td align="right">0.9129</td>
+<td align="right">0.9026</td>
+<td align="right">0.0050</td>
+<td align="right">0.0306</td>
+<td align="right">0.0257</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.5</td>
+<td align="right">45</td>
+<td align="right">0.9171</td>
+<td align="right">0.8886</td>
+<td align="right">0.0053</td>
+<td align="right">0.0294</td>
+<td align="right">0.0191</td>
+<td align="right">0.0023</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">0.5</td>
+<td align="right">10</td>
+<td align="right">0.9174</td>
+<td align="right">0.9043</td>
+<td align="right">0.0050</td>
+<td align="right">0.0274</td>
+<td align="right">0.0240</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.5</td>
+<td align="right">20</td>
+<td align="right">0.9106</td>
+<td align="right">0.8914</td>
+<td align="right">0.0053</td>
+<td align="right">0.0314</td>
+<td align="right">0.0237</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">0.5</td>
+<td align="right">30</td>
+<td align="right">0.9037</td>
+<td align="right">0.8789</td>
+<td align="right">0.0055</td>
+<td align="right">0.0266</td>
+<td align="right">0.0169</td>
+<td align="right">0.0022</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.5</td>
+<td align="right">30</td>
+<td align="right">0.9100</td>
+<td align="right">0.8891</td>
+<td align="right">0.0053</td>
+<td align="right">0.0329</td>
+<td align="right">0.0257</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.5</td>
+<td align="right">45</td>
+<td align="right">0.9183</td>
+<td align="right">0.8960</td>
+<td align="right">0.0052</td>
+<td align="right">0.0280</td>
+<td align="right">0.0169</td>
+<td align="right">0.0022</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.5</td>
+<td align="right">45</td>
+<td align="right">0.8951</td>
+<td align="right">0.8600</td>
+<td align="right">0.0059</td>
+<td align="right">0.0354</td>
+<td align="right">0.0231</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.5</td>
+<td align="right">10</td>
+<td align="right">0.9057</td>
+<td align="right">0.8946</td>
+<td align="right">0.0052</td>
+<td align="right">0.0266</td>
+<td align="right">0.0231</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.5</td>
+<td align="right">20</td>
+<td align="right">0.9166</td>
+<td align="right">0.9060</td>
+<td align="right">0.0049</td>
+<td align="right">0.0303</td>
+<td align="right">0.0243</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.5</td>
+<td align="right">30</td>
+<td align="right">0.9051</td>
+<td align="right">0.8891</td>
+<td align="right">0.0053</td>
+<td align="right">0.0311</td>
+<td align="right">0.0243</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">1.0</td>
+<td align="right">10</td>
+<td align="right">0.9180</td>
+<td align="right">0.9086</td>
+<td align="right">0.0049</td>
+<td align="right">0.0251</td>
+<td align="right">0.0217</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.3</td>
+<td align="right">30</td>
+<td align="right">0.9117</td>
+<td align="right">0.8917</td>
+<td align="right">0.0053</td>
+<td align="right">0.0274</td>
+<td align="right">0.0211</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.3</td>
+<td align="right">20</td>
+<td align="right">0.9197</td>
+<td align="right">0.9029</td>
+<td align="right">0.0050</td>
+<td align="right">0.0306</td>
+<td align="right">0.0234</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">0.3</td>
+<td align="right">45</td>
+<td align="right">0.9117</td>
+<td align="right">0.8923</td>
+<td align="right">0.0052</td>
+<td align="right">0.0289</td>
+<td align="right">0.0209</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.3</td>
+<td align="right">45</td>
+<td align="right">0.9120</td>
+<td align="right">0.8863</td>
+<td align="right">0.0054</td>
+<td align="right">0.0300</td>
+<td align="right">0.0231</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">0.3</td>
+<td align="right">10</td>
+<td align="right">0.9020</td>
+<td align="right">0.8900</td>
+<td align="right">0.0053</td>
+<td align="right">0.0297</td>
+<td align="right">0.0249</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.3</td>
+<td align="right">20</td>
+<td align="right">0.9083</td>
+<td align="right">0.8911</td>
+<td align="right">0.0053</td>
+<td align="right">0.0289</td>
+<td align="right">0.0234</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.5</td>
+<td align="right">20</td>
+<td align="right">0.9031</td>
+<td align="right">0.8914</td>
+<td align="right">0.0053</td>
+<td align="right">0.0294</td>
+<td align="right">0.0260</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.3</td>
+<td align="right">30</td>
+<td align="right">0.9020</td>
+<td align="right">0.8786</td>
+<td align="right">0.0055</td>
+<td align="right">0.0306</td>
+<td align="right">0.0217</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">0.3</td>
+<td align="right">30</td>
+<td align="right">0.9183</td>
+<td align="right">0.8986</td>
+<td align="right">0.0051</td>
+<td align="right">0.0246</td>
+<td align="right">0.0209</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">0.3</td>
+<td align="right">45</td>
+<td align="right">0.9186</td>
+<td align="right">0.9014</td>
+<td align="right">0.0050</td>
+<td align="right">0.0323</td>
+<td align="right">0.0249</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">0.5</td>
+<td align="right">10</td>
+<td align="right">0.9051</td>
+<td align="right">0.8971</td>
+<td align="right">0.0051</td>
+<td align="right">0.0229</td>
+<td align="right">0.0206</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.3</td>
+<td align="right">45</td>
+<td align="right">0.9017</td>
+<td align="right">0.8663</td>
+<td align="right">0.0058</td>
+<td align="right">0.0349</td>
+<td align="right">0.0237</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.3</td>
+<td align="right">10</td>
+<td align="right">0.9066</td>
+<td align="right">0.8914</td>
+<td align="right">0.0053</td>
+<td align="right">0.0357</td>
+<td align="right">0.0294</td>
+<td align="right">0.0029</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.3</td>
+<td align="right">20</td>
+<td align="right">0.9134</td>
+<td align="right">0.8986</td>
+<td align="right">0.0051</td>
+<td align="right">0.0311</td>
+<td align="right">0.0266</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.3</td>
+<td align="right">30</td>
+<td align="right">0.9049</td>
+<td align="right">0.8914</td>
+<td align="right">0.0053</td>
+<td align="right">0.0243</td>
+<td align="right">0.0206</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">0.3</td>
+<td align="right">20</td>
+<td align="right">0.9103</td>
+<td align="right">0.8989</td>
+<td align="right">0.0051</td>
+<td align="right">0.0291</td>
+<td align="right">0.0249</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.5</td>
+<td align="right">10</td>
+<td align="right">0.9080</td>
+<td align="right">0.9006</td>
+<td align="right">0.0051</td>
+<td align="right">0.0254</td>
+<td align="right">0.0209</td>
+<td align="right">0.0024</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.3</td>
+<td align="right">10</td>
+<td align="right">0.9109</td>
+<td align="right">0.9009</td>
+<td align="right">0.0051</td>
+<td align="right">0.0314</td>
+<td align="right">0.0283</td>
+<td align="right">0.0028</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.1</td>
+<td align="right">30</td>
+<td align="right">0.9134</td>
+<td align="right">0.8934</td>
+<td align="right">0.0052</td>
+<td align="right">0.0286</td>
+<td align="right">0.0249</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.1</td>
+<td align="right">20</td>
+<td align="right">0.9120</td>
+<td align="right">0.8920</td>
+<td align="right">0.0052</td>
+<td align="right">0.0334</td>
+<td align="right">0.0266</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.3</td>
+<td align="right">10</td>
+<td align="right">0.9037</td>
+<td align="right">0.8940</td>
+<td align="right">0.0052</td>
+<td align="right">0.0291</td>
+<td align="right">0.0266</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.1</td>
+<td align="right">45</td>
+<td align="right">0.9040</td>
+<td align="right">0.8857</td>
+<td align="right">0.0054</td>
+<td align="right">0.0260</td>
+<td align="right">0.0223</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.1</td>
+<td align="right">45</td>
+<td align="right">0.9103</td>
+<td align="right">0.8897</td>
+<td align="right">0.0053</td>
+<td align="right">0.0311</td>
+<td align="right">0.0243</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.1</td>
+<td align="right">10</td>
+<td align="right">0.9151</td>
+<td align="right">0.9000</td>
+<td align="right">0.0051</td>
+<td align="right">0.0300</td>
+<td align="right">0.0243</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">1.0</td>
+<td align="right">0.1</td>
+<td align="right">20</td>
+<td align="right">0.9109</td>
+<td align="right">0.8980</td>
+<td align="right">0.0051</td>
+<td align="right">0.0343</td>
+<td align="right">0.0269</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="odd">
+<td align="right">2.0</td>
+<td align="right">0.1</td>
+<td align="right">30</td>
+<td align="right">0.9034</td>
+<td align="right">0.8817</td>
+<td align="right">0.0055</td>
+<td align="right">0.0280</td>
+<td align="right">0.0226</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">0.1</td>
+<td align="right">30</td>
+<td align="right">0.9111</td>
+<td align="right">0.8980</td>
+<td align="right">0.0051</td>
+<td align="right">0.0306</td>
+<td align="right">0.0246</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">0.1</td>
+<td align="right">45</td>
+<td align="right">0.9077</td>
+<td align="right">0.8980</td>
+<td align="right">0.0051</td>
+<td align="right">0.0257</td>
+<td align="right">0.0223</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">2.0</td>
+<td align="right">0.1</td>
+<td align="right">45</td>
+<td align="right">0.9114</td>
+<td align="right">0.8903</td>
+<td align="right">0.0053</td>
+<td align="right">0.0303</td>
+<td align="right">0.0226</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="odd">
+<td align="right">1.0</td>
+<td align="right">0.1</td>
+<td align="right">10</td>
+<td align="right">0.9123</td>
+<td align="right">0.8983</td>
+<td align="right">0.0051</td>
+<td align="right">0.0280</td>
+<td align="right">0.0223</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="even">
+<td align="right">0.5</td>
+<td align="right">0.1</td>
+<td align="right">20</td>
+<td align="right">0.9069</td>
+<td align="right">0.8963</td>
+<td align="right">0.0052</td>
+<td align="right">0.0240</td>
+<td align="right">0.0223</td>
+<td align="right">0.0025</td>
+</tr>
+<tr class="odd">
+<td align="right">0.3</td>
+<td align="right">0.1</td>
+<td align="right">30</td>
+<td align="right">0.9177</td>
+<td align="right">0.9100</td>
+<td align="right">0.0048</td>
+<td align="right">0.0280</td>
+<td align="right">0.0257</td>
+<td align="right">0.0027</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.1</td>
+<td align="right">20</td>
+<td align="right">0.9049</td>
+<td align="right">0.8957</td>
+<td align="right">0.0052</td>
+<td align="right">0.0277</td>
+<td align="right">0.0243</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="odd">
+<td align="right">0.5</td>
+<td align="right">0.1</td>
+<td align="right">10</td>
+<td align="right">0.9051</td>
+<td align="right">0.8971</td>
+<td align="right">0.0051</td>
+<td align="right">0.0297</td>
+<td align="right">0.0246</td>
+<td align="right">0.0026</td>
+</tr>
+<tr class="even">
+<td align="right">0.3</td>
+<td align="right">0.1</td>
+<td align="right">10</td>
+<td align="right">0.9214</td>
+<td align="right">0.9129</td>
+<td align="right">0.0048</td>
+<td align="right">0.0237</td>
+<td align="right">0.0214</td>
+<td align="right">0.0024</td>
+</tr>
+</tbody>
+</table>
+<p>Corrected-design score power ranges from 0.858 to 0.913 in this
+cache. Retain the gap correction, but verify both null rejection and
+power using the planned final statistic; extra information may be needed
+for conservative score analyses.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="discussion-why-we-apply-the-correction">Discussion: why we apply the correction<a class="anchor" aria-label="anchor" href="#discussion-why-we-apply-the-correction"></a>

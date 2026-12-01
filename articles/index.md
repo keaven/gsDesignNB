@@ -22,6 +22,10 @@
 
 - [Group sequential design and
   simulation](https://keaven.github.io/gsDesignNB/articles/group-sequential-simulation.md):
+- [Asymptotic group sequential power under alternative
+  assumptions](https://keaven.github.io/gsDesignNB/articles/group-sequential-power.md):
+- [Simulation evaluation of group sequential spending
+  strategies](https://keaven.github.io/gsDesignNB/articles/group-sequential-power-study.md):
 - [Group sequential simulation with completers
   analysis](https://keaven.github.io/gsDesignNB/articles/completers-interim-example.md):
 

@@ -19,7 +19,7 @@ with reproducible random number generation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -244,6 +244,16 @@ Columns include:</p><dl><dt>sim</dt>
 <dt>info_fraction_blinded_mom</dt>
 <dd><p>Blinded MoM information divided by planned final information</p></dd>
 
+<dt>info_blinded_final_projected</dt>
+<dd><p>Final information projected using the
+current blinded nuisance estimates and the planned enrollment cap</p></dd>
+
+<dt>blinded_fallback</dt>
+<dd><p>Blinded nuisance-estimation method</p></dd>
+
+<dt>status</dt>
+<dd><p><code>"analyzed"</code> or <code>"skipped"</code> when an interim reaches the final deadline</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -359,6 +369,11 @@ simulation replicate. To obtain the same results across runs:</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                  0.11966267               0.115637412</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                  0.01031339               0.009900855</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                  0.09679436               0.093104389</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   info_blinded_final_projected blinded_fallback   status</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           NA               ml analyzed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                           NA               ml analyzed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                           NA               ml analyzed</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                           NA               ml analyzed</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># Parallel execution (requires future and future.apply)</span></span></span>

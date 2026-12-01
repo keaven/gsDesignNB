@@ -16,13 +16,13 @@ gsNBCalendar(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -96,9 +96,14 @@ gsNBCalendar(
 
 - astar:
 
-  For test.type 5 or 6, allocated Type I error for the lower bound. For
-  test.type 7 or 8, total probability of crossing the harm bound under
-  the null. Default is 0 (set to `1 - alpha` internally when needed).
+  For test.type 5 or 6, total null spending for the lower bound. For
+  test.type 7 or 8, total null spending for the harm bound. Default is
+  0.1, matching `gsDesign` 4.0.0. Specify `astar = 1 - alpha` to
+  reproduce the earlier test.type 5 or 6 default, where the lower and
+  upper bounds meet at the final analysis. `astar = 0` is deprecated in
+  `gsDesign` 4.0.0 and triggers a warning from
+  [`gsDesign::gsDesign()`](https://keaven.github.io/gsDesign//reference/gsDesign.html).
+  Ignored for test.type 1 to 4.
 
 - delta:
 
@@ -125,11 +130,13 @@ gsNBCalendar(
 - sfharm:
 
   Spending function for the harm bound (test.type 7 or 8). Default is
-  [`gsDesign::sfHSD`](https://keaven.github.io/gsDesign//reference/sfHSD.html).
+  [`gsDesign::sfLDPocock`](https://keaven.github.io/gsDesign//reference/sfLDOF.html),
+  matching `gsDesign` 4.0.0.
 
 - sfharmparam:
 
-  Parameter for the harm spending function. Default is -2.
+  Parameter for the harm spending function. Default is -2 (not used by
+  `sfLDPocock`).
 
 - testUpper:
 

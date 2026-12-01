@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,9 +40,13 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.5.0" id="gsdesignnb-050">gsDesignNB 0.5.0<a class="anchor" aria-label="anchor" href="#gsdesignnb-050"></a></h2>
-<ul><li>Added <code><a href="../reference/gsNB.html">gsNB()</a></code> with <code>gsDesign</code> information-fraction timing semantics, solving interim dates from expected information while keeping the final at the fixed design’s calendar duration; <code><a href="../reference/gsNBCalendar.html">gsNBCalendar()</a></code> retains explicit calendar timing, and <code><a href="../reference/sim_gs_nbinom.html">sim_gs_nbinom()</a></code> can use either design’s dates directly and reports planned and achieved information fractions (<a href="https://github.com/keaven/gsDesignNB/issues/55" class="external-link">#55</a>).</li>
-<li>Now requires gsDesign &gt;= 3.11.0, so the harm-bound arguments (<code>sfharm</code>, <code>sfharmparam</code>, <code>testUpper</code>, <code>testLower</code>, <code>testHarm</code>) are passed to <code><a href="https://keaven.github.io/gsDesign//reference/gsDesign.html" class="external-link">gsDesign::gsDesign()</a></code> unconditionally (<a href="https://github.com/keaven/gsDesignNB/issues/53" class="external-link">#53</a>).</li>
+<h2 class="pkg-version" data-toc-text="1.0.0" id="gsdesignnb-100">gsDesignNB 1.0.0<a class="anchor" aria-label="anchor" href="#gsdesignnb-100"></a></h2>
+<ul><li>Now requires gsDesign &gt;= 4.0.0, and aligned <code><a href="../reference/gsNB.html">gsNB()</a></code> and <code><a href="../reference/gsNBCalendar.html">gsNBCalendar()</a></code> defaults with it: <code>astar</code> now defaults to 0.1 (previously 0, which selected <code>1 - alpha</code> for <code>test.type = 5</code> or <code>6</code>; use <code>astar = 1 - alpha</code> to reproduce earlier designs) and <code>sfharm</code> now defaults to <code><a href="https://keaven.github.io/gsDesign//reference/sfLDOF.html" class="external-link">gsDesign::sfLDPocock</a></code>, so the defaults do not trigger the gsDesign 4.0.0 <code>astar = 0</code> deprecation warning (<a href="https://github.com/keaven/gsDesignNB/issues/59" class="external-link">#59</a>).</li>
+<li>Fixed <code><a href="../reference/toInteger.html">toInteger()</a></code> for <code>gsNB</code> designs to store whole-number sample sizes exactly; floating-point error could leave the final sample size slightly off an integer, making simulations that enroll that many participants fail (<a href="https://github.com/keaven/gsDesignNB/issues/61" class="external-link">#61</a>).</li>
+<li>Added <code><a href="../reference/gsNBPower.html">gsNBPower()</a></code> for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (<a href="https://github.com/keaven/gsDesignNB/issues/40" class="external-link">#40</a>).</li>
+<li>Fixed <code><a href="../reference/blinded_ssr.html">blinded_ssr()</a></code> to pass <code>event_gap</code> consistently to blinded nuisance estimation; gap-dependent sample-size re-estimates can change, while projected final information is returned without resizing enrollment (<a href="https://github.com/keaven/gsDesignNB/issues/40" class="external-link">#40</a>).</li>
+<li>Added <code><a href="../reference/gsNB.html">gsNB()</a></code> with <code>gsDesign</code> information-fraction timing semantics, solving interim dates from expected information while keeping the final at the fixed design’s calendar duration; <code><a href="../reference/gsNBCalendar.html">gsNBCalendar()</a></code> retains explicit calendar timing, and <code><a href="../reference/sim_gs_nbinom.html">sim_gs_nbinom()</a></code> can use either design’s dates directly and reports planned and achieved information fractions (<a href="https://github.com/keaven/gsDesignNB/issues/55" class="external-link">#55</a>).</li>
+<li>Harm-bound arguments (<code>sfharm</code>, <code>sfharmparam</code>, <code>testUpper</code>, <code>testLower</code>, <code>testHarm</code>) are now passed to <code><a href="https://keaven.github.io/gsDesign//reference/gsDesign.html" class="external-link">gsDesign::gsDesign()</a></code> unconditionally (<a href="https://github.com/keaven/gsDesignNB/issues/53" class="external-link">#53</a>).</li>
 <li>Switched the test suite from testthat to testit, removing the testthat dependency (<a href="https://github.com/keaven/gsDesignNB/issues/53" class="external-link">#53</a>).</li>
 </ul></div>
     <div class="section level2">

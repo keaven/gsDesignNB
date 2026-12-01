@@ -252,6 +252,19 @@ trial. Columns include:
 
   Blinded MoM information divided by planned final information
 
+- info_blinded_final_projected:
+
+  Final information projected using the current blinded nuisance
+  estimates and the planned enrollment cap
+
+- blinded_fallback:
+
+  Blinded nuisance-estimation method
+
+- status:
+
+  `"analyzed"` or `"skipped"` when an interim reaches the final deadline
+
 ## Details
 
 ### Parallel execution
@@ -361,6 +374,11 @@ head(sim_results)
 #> 2                  0.11966267               0.115637412
 #> 3                  0.01031339               0.009900855
 #> 4                  0.09679436               0.093104389
+#>   info_blinded_final_projected blinded_fallback   status
+#> 1                           NA               ml analyzed
+#> 2                           NA               ml analyzed
+#> 3                           NA               ml analyzed
+#> 4                           NA               ml analyzed
 
 if (FALSE) { # \dontrun{
 # Parallel execution (requires future and future.apply)

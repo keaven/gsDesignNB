@@ -19,7 +19,9 @@ get_cut_date(
   lambda1 = NULL,
   lambda2 = NULL,
   min_date = 0,
-  max_date = Inf
+  max_date = Inf,
+  min_n = NULL,
+  min_followup = 0
 )
 ```
 
@@ -70,6 +72,14 @@ get_cut_date(
 - max_date:
 
   Numeric. Maximum possible date (e.g., trial duration).
+
+- min_n:
+
+  Minimum number randomized before analysis.
+
+- min_followup:
+
+  Minimum time since randomization of the `min_n`th patient.
 
 ## Value
 

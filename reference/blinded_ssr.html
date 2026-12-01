@@ -21,7 +21,7 @@ rates (Schneider et al. 2013) by using the exposure-adjusted rate."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,8 @@ rates (Schneider et al. 2013) by using the exposure-adjusted rate.</p>
 <span>  <span class="va">trial_duration</span>,</span>
 <span>  dropout_rate <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  max_followup <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  event_gap <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  event_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  analysis_time <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -140,6 +141,11 @@ as <code>accrual_rate</code>.</p></dd>
 <dd><p>Gap duration after each event during which no new events are counted.
 Default is NULL (no gap).</p></dd>
 
+
+<dt id="arg-analysis-time">analysis_time<a class="anchor" aria-label="anchor" href="#arg-analysis-time"></a></dt>
+<dd><p>Interim calendar date, if known. Past enrollment is then
+adjusted to the observed subject count; future enrollment retains planned rates.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -160,6 +166,13 @@ Default is NULL (no gap).</p></dd>
 
 <dt>target_info</dt>
 <dd><p>Target statistical information required for the planned power.</p></dd>
+
+<dt>info_projected</dt>
+<dd><p>Projected final information at the supplied enrollment
+and final date, without sample-size adaptation.</p></dd>
+
+<dt>fallback</dt>
+<dd><p>Blinded nuisance-estimation method.</p></dd>
 
 
 </dl></div>
@@ -214,6 +227,13 @@ re-estimation for recurrent event data with time trends.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $target_info</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 30.07893</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $info_projected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    605.5557 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $fallback</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ml"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

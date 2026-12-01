@@ -15,7 +15,7 @@ and checks if boundaries have been crossed."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,12 @@ and checks if boundaries have been crossed.</p>
 <span>  <span class="va">sim_results</span>,</span>
 <span>  <span class="va">design</span>,</span>
 <span>  info_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"blinded"</span>, <span class="st">"unblinded"</span><span class="op">)</span>,</span>
-<span>  info_col <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  info_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  boundary_update <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  spending <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  full_spending_at_final <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  final_info_col <span class="op">=</span> <span class="st">"info_blinded_final_projected"</span>,</span>
+<span>  ignore_futility <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -78,6 +83,27 @@ and checks if boundaries have been crossed.</p>
 <dd><p>Optional explicit column name containing the information
 metric to use for bounds, e.g. <code>"info_unblinded_ml"</code> or
 <code>"info_blinded_mom"</code>.</p></dd>
+
+
+<dt id="arg-boundary-update">boundary_update<a class="anchor" aria-label="anchor" href="#arg-boundary-update"></a></dt>
+<dd><p><code>"fixed"</code> or <code>"recompute"</code>. <code>NULL</code> preserves the legacy path.</p></dd>
+
+
+<dt id="arg-spending">spending<a class="anchor" aria-label="anchor" href="#arg-spending"></a></dt>
+<dd><p>Spending strategy as in <code><a href="gsNBPower.html">gsNBPower()</a></code>. <code>NULL</code> preserves legacy
+behavior unless another monitoring option is supplied.</p></dd>
+
+
+<dt id="arg-full-spending-at-final">full_spending_at_final<a class="anchor" aria-label="anchor" href="#arg-full-spending-at-final"></a></dt>
+<dd><p>Complete error spending at the final analysis.</p></dd>
+
+
+<dt id="arg-final-info-col">final_info_col<a class="anchor" aria-label="anchor" href="#arg-final-info-col"></a></dt>
+<dd><p>Projected-final information column for <code>"expected_final"</code>.</p></dd>
+
+
+<dt id="arg-ignore-futility">ignore_futility<a class="anchor" aria-label="anchor" href="#arg-ignore-futility"></a></dt>
+<dd><p>Ignore futility stops when evaluating nonbinding Type I error.</p></dd>
 
 </dl></div>
     <div class="section level2">

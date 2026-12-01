@@ -76,6 +76,9 @@ gsDesign boundaries.
   timing
 - [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
   : Group sequential design for negative binomial outcomes
+- [`gsNBPower()`](https://keaven.github.io/gsDesignNB/reference/gsNBPower.md)
+  [`print(`*`<gsNBPower>`*`)`](https://keaven.github.io/gsDesignNB/reference/gsNBPower.md)
+  : Asymptotic power for a negative binomial group sequential design
 - [`update_gsNB()`](https://keaven.github.io/gsDesignNB/reference/update_gsNB.md)
   : Update group sequential bounds with observed information
 - [`toInteger()`](https://keaven.github.io/gsDesignNB/reference/toInteger.md)

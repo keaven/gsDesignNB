@@ -541,19 +541,21 @@ dispersion (\\k \> 0\\) and the event gap (\\g \> 0\\) are nonzero. When
 either is zero, the corrected and naive formulas produce identical
 sample sizes.
 
-To assess the correction’s impact across a range of realistic parameter
-combinations, we ran a simulation sweep with 10,000 replicates per
-scenario. For each scenario, trials were simulated at the corrected
-sample size (\\n\_\text{corr}\\), and results were also extracted for
-the first \\n\_\text{naive}\\ subjects (the uncorrected sample size).
-Because both analyses use the same simulated data, the **paired**
-comparison is very precise.
+The broad study covers 64 scenarios: control rates 0.3, 0.5, 1.0, and
+2.0 events/month; dispersion 0.1, 0.3, 0.5, and 1.0; and gaps of 10, 20,
+30, and 45 days. It uses RR = 0.70, one-sided alpha = 0.025, 90% target
+power, 24 months of trial time, 12 months maximum follow-up, and
+piecewise ramp-up accrual. For each scenario, 3,500 trials are simulated
+at the corrected Wald sample size, and the first \\n\_\text{naive}\\
+subjects provide the naive-design analysis on the same data. This is a
+separate study from the paper’s historical four-scenario,
+10,000-replicate table.
 
 ``` r
 
-sweep_file <- system.file("extdata", "scenario_sweep_results.rds", package = "gsDesignNB")
-if (sweep_file == "" && file.exists("../inst/extdata/scenario_sweep_results.rds")) {
-  sweep_file <- "../inst/extdata/scenario_sweep_results.rds"
+sweep_file <- system.file("extdata", "jensen_broad_sweep_results.rds", package = "gsDesignNB")
+if (file.exists("../inst/extdata/jensen_broad_sweep_results.rds")) {
+  sweep_file <- "../inst/extdata/jensen_broad_sweep_results.rds"
 }
 has_sweep <- sweep_file != ""
 if (has_sweep) {
@@ -564,7 +566,7 @@ if (has_sweep) {
 ``` r
 
 sweep_display <- data.frame(
-  Scenario = sprintf("k = %.1f, gap = %d days", sweep$k, sweep$gap_days),
+  Scenario = sprintf("rate = %.1f, k = %.1f, gap = %d days", sweep$lambda1, sweep$k, sweep$gap_days),
   `n (corrected)` = sweep$n_corrected,
   `n (naive)` = sweep$n_naive,
   `Extra subjects` = sweep$n_diff,
@@ -578,7 +580,7 @@ sweep_display |>
   lt() |>
   lt_header(
     title = "Impact of Jensen Correction Across Scenarios",
-    subtitle = "10,000 replicates per scenario; power difference is paired (95% CI)"
+    subtitle = "64 scenarios, 3,500 replicates each; Wald power difference is paired (95% CI)"
   ) |>
   lt_format(columns = c("Power (corrected)", "Power (naive)"), decimals = 4) |>
   lt_label(
@@ -595,18 +597,161 @@ sweep_display |>
 ``` r
 
 cat("**Key findings:**\n\n")
-cat("*   The corrected design achieves power at or above the 90% target in **all** scenarios.\n")
-cat("*   The naive design falls below 90% in **three of four** scenarios, with the shortfall increasing as $k$ and $g$ grow.\n")
+```
+
+**Key findings:**
+
+``` r
+
+cat(sprintf("*   Corrected-design Wald power ranges from %.3f to %.3f; some cells overshoot the target.\n",
+            min(sweep$power_corrected), max(sweep$power_corrected)))
+```
+
+- Corrected-design Wald power ranges from 0.896 to 0.924; some cells
+  overshoot the target.
+
+``` r
+
+cat(sprintf("*   The naive design has observed power below 90%% in %d of %d cells. This is a point-estimate comparison, not a significance test.\n",
+            sum(sweep$power_naive < 0.9), nrow(sweep)))
+```
+
+- The naive design has observed power below 90% in 19 of 64 cells. This
+  is a point-estimate comparison, not a significance test.
+
+``` r
+
 cat(sprintf("*   The largest paired power difference is %.1f percentage points ($k = %.1f$, gap = %d days), ",
     100 * sweep$power_diff[which.max(sweep$power_diff)],
     sweep$k[which.max(sweep$power_diff)],
     sweep$gap_days[which.max(sweep$power_diff)]))
+```
+
+- The largest paired power difference is 2.1 percentage points (\\k =
+  1.0\\, gap = 30 days),
+
+``` r
+
 cat(sprintf("where the corrected design adds %d subjects.\n",
     sweep$n_diff[which.max(sweep$power_diff)]))
-cat(sprintf("*   All paired differences are statistically significant (discordant pair ratios range from %.1f:1 to %.1f:1 in favor of the corrected design).\n",
-    min(sweep$corr_only / sweep$naive_only),
-    max(sweep$corr_only / sweep$naive_only)))
 ```
+
+where the corrected design adds 24 subjects.
+
+``` r
+
+cat(sprintf("*   Paired normal-approximation intervals exclude zero in %d of %d cells; small corrections are not uniformly distinguishable from Monte Carlo noise.\n",
+    sum(sweep$power_diff - 1.96 * sweep$power_diff_se > 0), nrow(sweep)))
+```
+
+- Paired normal-approximation intervals exclude zero in 41 of 64 cells;
+  small corrections are not uniformly distinguishable from Monte Carlo
+  noise.
+
+### Broad-sweep Wald and score calibration
+
+A separate cache evaluates both final tests at corrected and naive Wald
+sample sizes. It contains 3,500 power and 3,500 null replicates per
+cell, so its null estimates are less precise than the
+20,000-null-replicate score-versus-Wald factorial study. Correcting the
+event-gap approximation does not itself correct a test’s null
+distribution or guarantee the score test’s target power.
+
+``` r
+
+score_file <- system.file("extdata", "jensen_score_broad_sweep_results.rds", package = "gsDesignNB")
+if (file.exists("../inst/extdata/jensen_score_broad_sweep_results.rds")) {
+  score_file <- "../inst/extdata/jensen_score_broad_sweep_results.rds"
+}
+score_sweep <- readRDS(score_file)
+score_display <- data.frame(
+  `Control rate` = score_sweep$lambda1, Dispersion = score_sweep$k,
+  `Gap (days)` = score_sweep$gap_days,
+  `Wald power` = score_sweep$power_wald_corrected,
+  `Score power` = score_sweep$power_score_corrected,
+  `Score power MCSE` = score_sweep$se_power_score_corrected,
+  `Wald null rejection` = score_sweep$type1_wald_corrected,
+  `Score null rejection` = score_sweep$type1_score_corrected,
+  `Score null MCSE` = score_sweep$se_type1_score_corrected, check.names = FALSE
+)
+knitr::kable(score_display, digits = 4, row.names = FALSE,
+             caption = "Broad-sweep calibration at corrected Wald sample sizes; 3,500 replicates per truth and cell")
+```
+
+| Control rate | Dispersion | Gap (days) | Wald power | Score power | Score power MCSE | Wald null rejection | Score null rejection | Score null MCSE |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1.0 | 1.0 | 30 | 0.9111 | 0.8826 | 0.0054 | 0.0326 | 0.0217 | 0.0025 |
+| 2.0 | 1.0 | 20 | 0.9103 | 0.8914 | 0.0053 | 0.0303 | 0.0249 | 0.0026 |
+| 0.5 | 1.0 | 45 | 0.9117 | 0.8789 | 0.0055 | 0.0280 | 0.0160 | 0.0021 |
+| 1.0 | 1.0 | 45 | 0.9151 | 0.8806 | 0.0055 | 0.0257 | 0.0174 | 0.0022 |
+| 2.0 | 1.0 | 10 | 0.9149 | 0.9054 | 0.0049 | 0.0263 | 0.0217 | 0.0025 |
+| 1.0 | 1.0 | 20 | 0.9109 | 0.8934 | 0.0052 | 0.0249 | 0.0163 | 0.0021 |
+| 2.0 | 1.0 | 30 | 0.9089 | 0.8791 | 0.0055 | 0.0363 | 0.0280 | 0.0028 |
+| 0.5 | 1.0 | 30 | 0.9126 | 0.8869 | 0.0054 | 0.0283 | 0.0211 | 0.0024 |
+| 0.3 | 1.0 | 45 | 0.9034 | 0.8711 | 0.0057 | 0.0297 | 0.0186 | 0.0023 |
+| 2.0 | 1.0 | 45 | 0.9040 | 0.8580 | 0.0059 | 0.0357 | 0.0200 | 0.0024 |
+| 1.0 | 1.0 | 10 | 0.9140 | 0.9020 | 0.0050 | 0.0294 | 0.0246 | 0.0026 |
+| 0.5 | 1.0 | 20 | 0.8989 | 0.8831 | 0.0054 | 0.0309 | 0.0211 | 0.0024 |
+| 0.3 | 1.0 | 30 | 0.9203 | 0.8980 | 0.0051 | 0.0289 | 0.0209 | 0.0024 |
+| 0.3 | 1.0 | 20 | 0.9051 | 0.8849 | 0.0054 | 0.0274 | 0.0234 | 0.0026 |
+| 1.0 | 0.5 | 30 | 0.9071 | 0.8831 | 0.0054 | 0.0329 | 0.0254 | 0.0027 |
+| 2.0 | 0.5 | 20 | 0.9169 | 0.9000 | 0.0051 | 0.0177 | 0.0143 | 0.0020 |
+| 0.5 | 0.5 | 45 | 0.9083 | 0.8763 | 0.0056 | 0.0303 | 0.0234 | 0.0026 |
+| 0.5 | 1.0 | 10 | 0.9129 | 0.9026 | 0.0050 | 0.0306 | 0.0257 | 0.0027 |
+| 1.0 | 0.5 | 45 | 0.9171 | 0.8886 | 0.0053 | 0.0294 | 0.0191 | 0.0023 |
+| 2.0 | 0.5 | 10 | 0.9174 | 0.9043 | 0.0050 | 0.0274 | 0.0240 | 0.0026 |
+| 1.0 | 0.5 | 20 | 0.9106 | 0.8914 | 0.0053 | 0.0314 | 0.0237 | 0.0026 |
+| 2.0 | 0.5 | 30 | 0.9037 | 0.8789 | 0.0055 | 0.0266 | 0.0169 | 0.0022 |
+| 0.5 | 0.5 | 30 | 0.9100 | 0.8891 | 0.0053 | 0.0329 | 0.0257 | 0.0027 |
+| 0.3 | 0.5 | 45 | 0.9183 | 0.8960 | 0.0052 | 0.0280 | 0.0169 | 0.0022 |
+| 2.0 | 0.5 | 45 | 0.8951 | 0.8600 | 0.0059 | 0.0354 | 0.0231 | 0.0025 |
+| 1.0 | 0.5 | 10 | 0.9057 | 0.8946 | 0.0052 | 0.0266 | 0.0231 | 0.0025 |
+| 0.5 | 0.5 | 20 | 0.9166 | 0.9060 | 0.0049 | 0.0303 | 0.0243 | 0.0026 |
+| 0.3 | 0.5 | 30 | 0.9051 | 0.8891 | 0.0053 | 0.0311 | 0.0243 | 0.0026 |
+| 0.3 | 1.0 | 10 | 0.9180 | 0.9086 | 0.0049 | 0.0251 | 0.0217 | 0.0025 |
+| 1.0 | 0.3 | 30 | 0.9117 | 0.8917 | 0.0053 | 0.0274 | 0.0211 | 0.0024 |
+| 2.0 | 0.3 | 20 | 0.9197 | 0.9029 | 0.0050 | 0.0306 | 0.0234 | 0.0026 |
+| 0.5 | 0.3 | 45 | 0.9117 | 0.8923 | 0.0052 | 0.0289 | 0.0209 | 0.0024 |
+| 1.0 | 0.3 | 45 | 0.9120 | 0.8863 | 0.0054 | 0.0300 | 0.0231 | 0.0025 |
+| 2.0 | 0.3 | 10 | 0.9020 | 0.8900 | 0.0053 | 0.0297 | 0.0249 | 0.0026 |
+| 1.0 | 0.3 | 20 | 0.9083 | 0.8911 | 0.0053 | 0.0289 | 0.0234 | 0.0026 |
+| 0.3 | 0.5 | 20 | 0.9031 | 0.8914 | 0.0053 | 0.0294 | 0.0260 | 0.0027 |
+| 2.0 | 0.3 | 30 | 0.9020 | 0.8786 | 0.0055 | 0.0306 | 0.0217 | 0.0025 |
+| 0.5 | 0.3 | 30 | 0.9183 | 0.8986 | 0.0051 | 0.0246 | 0.0209 | 0.0024 |
+| 0.3 | 0.3 | 45 | 0.9186 | 0.9014 | 0.0050 | 0.0323 | 0.0249 | 0.0026 |
+| 0.5 | 0.5 | 10 | 0.9051 | 0.8971 | 0.0051 | 0.0229 | 0.0206 | 0.0024 |
+| 2.0 | 0.3 | 45 | 0.9017 | 0.8663 | 0.0058 | 0.0349 | 0.0237 | 0.0026 |
+| 1.0 | 0.3 | 10 | 0.9066 | 0.8914 | 0.0053 | 0.0357 | 0.0294 | 0.0029 |
+| 0.5 | 0.3 | 20 | 0.9134 | 0.8986 | 0.0051 | 0.0311 | 0.0266 | 0.0027 |
+| 0.3 | 0.3 | 30 | 0.9049 | 0.8914 | 0.0053 | 0.0243 | 0.0206 | 0.0024 |
+| 0.3 | 0.3 | 20 | 0.9103 | 0.8989 | 0.0051 | 0.0291 | 0.0249 | 0.0026 |
+| 0.3 | 0.5 | 10 | 0.9080 | 0.9006 | 0.0051 | 0.0254 | 0.0209 | 0.0024 |
+| 0.5 | 0.3 | 10 | 0.9109 | 0.9009 | 0.0051 | 0.0314 | 0.0283 | 0.0028 |
+| 1.0 | 0.1 | 30 | 0.9134 | 0.8934 | 0.0052 | 0.0286 | 0.0249 | 0.0026 |
+| 2.0 | 0.1 | 20 | 0.9120 | 0.8920 | 0.0052 | 0.0334 | 0.0266 | 0.0027 |
+| 0.3 | 0.3 | 10 | 0.9037 | 0.8940 | 0.0052 | 0.0291 | 0.0266 | 0.0027 |
+| 0.5 | 0.1 | 45 | 0.9040 | 0.8857 | 0.0054 | 0.0260 | 0.0223 | 0.0025 |
+| 1.0 | 0.1 | 45 | 0.9103 | 0.8897 | 0.0053 | 0.0311 | 0.0243 | 0.0026 |
+| 2.0 | 0.1 | 10 | 0.9151 | 0.9000 | 0.0051 | 0.0300 | 0.0243 | 0.0026 |
+| 1.0 | 0.1 | 20 | 0.9109 | 0.8980 | 0.0051 | 0.0343 | 0.0269 | 0.0027 |
+| 2.0 | 0.1 | 30 | 0.9034 | 0.8817 | 0.0055 | 0.0280 | 0.0226 | 0.0025 |
+| 0.5 | 0.1 | 30 | 0.9111 | 0.8980 | 0.0051 | 0.0306 | 0.0246 | 0.0026 |
+| 0.3 | 0.1 | 45 | 0.9077 | 0.8980 | 0.0051 | 0.0257 | 0.0223 | 0.0025 |
+| 2.0 | 0.1 | 45 | 0.9114 | 0.8903 | 0.0053 | 0.0303 | 0.0226 | 0.0025 |
+| 1.0 | 0.1 | 10 | 0.9123 | 0.8983 | 0.0051 | 0.0280 | 0.0223 | 0.0025 |
+| 0.5 | 0.1 | 20 | 0.9069 | 0.8963 | 0.0052 | 0.0240 | 0.0223 | 0.0025 |
+| 0.3 | 0.1 | 30 | 0.9177 | 0.9100 | 0.0048 | 0.0280 | 0.0257 | 0.0027 |
+| 0.3 | 0.1 | 20 | 0.9049 | 0.8957 | 0.0052 | 0.0277 | 0.0243 | 0.0026 |
+| 0.5 | 0.1 | 10 | 0.9051 | 0.8971 | 0.0051 | 0.0297 | 0.0246 | 0.0026 |
+| 0.3 | 0.1 | 10 | 0.9214 | 0.9129 | 0.0048 | 0.0237 | 0.0214 | 0.0024 |
+
+Broad-sweep calibration at corrected Wald sample sizes; 3,500 replicates
+per truth and cell {.table style="width:100%;"}
+
+Corrected-design score power ranges from 0.858 to 0.913 in this cache.
+Retain the gap correction, but verify both null rejection and power
+using the planned final statistic; extra information may be needed for
+conservative score analyses.
 
 ## Discussion: why we apply the correction
 

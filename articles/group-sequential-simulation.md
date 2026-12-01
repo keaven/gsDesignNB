@@ -21,6 +21,10 @@ design operating characteristics using
 and
 [`summarize_gs_sim()`](https://keaven.github.io/gsDesignNB/reference/summarize_gs_sim.md).
 
+For fixed-size scenario power, see the asymptotic group sequential power
+article; the companion strategy-study article evaluates data-dependent
+monitoring separately.
+
 ## Trial design parameters
 
 We design a trial with the following characteristics:

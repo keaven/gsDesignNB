@@ -24,7 +24,8 @@ blinded_ssr(
   trial_duration,
   dropout_rate = 0,
   max_followup = NULL,
-  event_gap = NULL
+  event_gap = NULL,
+  analysis_time = NULL
 )
 ```
 
@@ -94,6 +95,11 @@ blinded_ssr(
   Gap duration after each event during which no new events are counted.
   Default is NULL (no gap).
 
+- analysis_time:
+
+  Interim calendar date, if known. Past enrollment is then adjusted to
+  the observed subject count; future enrollment retains planned rates.
+
 ## Value
 
 A list containing:
@@ -122,6 +128,15 @@ A list containing:
 - target_info:
 
   Target statistical information required for the planned power.
+
+- info_projected:
+
+  Projected final information at the supplied enrollment and final date,
+  without sample-size adaptation.
+
+- fallback:
+
+  Blinded nuisance-estimation method.
 
 ## References
 
@@ -177,5 +192,12 @@ blinded_ssr(
 #> 
 #> $target_info
 #> [1] 30.07893
+#> 
+#> $info_projected
+#> (Intercept) 
+#>    605.5557 
+#> 
+#> $fallback
+#> [1] "ml"
 #> 
 ```

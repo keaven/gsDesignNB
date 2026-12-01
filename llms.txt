@@ -128,6 +128,9 @@ gsDesign boundaries.
   timing
 - [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
   : Group sequential design for negative binomial outcomes
+- [`gsNBPower()`](https://keaven.github.io/gsDesignNB/reference/gsNBPower.md)
+  [`print(`*`<gsNBPower>`*`)`](https://keaven.github.io/gsDesignNB/reference/gsNBPower.md)
+  : Asymptotic power for a negative binomial group sequential design
 - [`update_gsNB()`](https://keaven.github.io/gsDesignNB/reference/update_gsNB.md)
   : Update group sequential bounds with observed information
 - [`toInteger()`](https://keaven.github.io/gsDesignNB/reference/toInteger.md)
@@ -217,6 +220,10 @@ for convenience.
 
 - [Group sequential design and
   simulation](https://keaven.github.io/gsDesignNB/articles/group-sequential-simulation.md):
+- [Asymptotic group sequential power under alternative
+  assumptions](https://keaven.github.io/gsDesignNB/articles/group-sequential-power.md):
+- [Simulation evaluation of group sequential spending
+  strategies](https://keaven.github.io/gsDesignNB/articles/group-sequential-power-study.md):
 - [Group sequential simulation with completers
   analysis](https://keaven.github.io/gsDesignNB/articles/completers-interim-example.md):
 

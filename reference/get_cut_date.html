@@ -17,7 +17,7 @@ a target number of completers, or a target amount of blinded information."></hea
 
     <a class="navbar-brand me-2" href="../index.html">gsDesignNB</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,9 @@ a target number of completers, or a target amount of blinded information.</p>
 <span>  lambda1 <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min_date <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  max_date <span class="op">=</span> <span class="cn">Inf</span></span>
+<span>  max_date <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  min_n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_followup <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,6 +115,14 @@ a target number of completers, or a target amount of blinded information.</p>
 
 <dt id="arg-max-date">max_date<a class="anchor" aria-label="anchor" href="#arg-max-date"></a></dt>
 <dd><p>Numeric. Maximum possible date (e.g., trial duration).</p></dd>
+
+
+<dt id="arg-min-n">min_n<a class="anchor" aria-label="anchor" href="#arg-min-n"></a></dt>
+<dd><p>Minimum number randomized before analysis.</p></dd>
+
+
+<dt id="arg-min-followup">min_followup<a class="anchor" aria-label="anchor" href="#arg-min-followup"></a></dt>
+<dd><p>Minimum time since randomization of the <code>min_n</code>th patient.</p></dd>
 
 </dl></div>
     <div class="section level2">
