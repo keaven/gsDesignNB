@@ -53,7 +53,9 @@ reference:
     desc: >
       Extend negative binomial designs to group sequential monitoring via gsDesign boundaries.
     contents:
+      - gsNB
       - gsNBCalendar
+      - gsNBPower
       - update_gsNB
       - toInteger
       - summary.gsNB
@@ -121,6 +123,8 @@ articles:
   - title: "Group sequential monitoring"
     contents:
       - group-sequential-simulation
+      - group-sequential-power
+      - group-sequential-power-study
       - completers-interim-example
 
   - title: "Sample size re-estimation"
