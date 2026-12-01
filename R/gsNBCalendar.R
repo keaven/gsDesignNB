@@ -657,6 +657,13 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
       variance_at_analyses[i] <- res_i$variance
     }
 
+    # Rescaled accrual reproduces whole-number totals (the rounded final
+    # sample size, and interims after enrollment ends) only up to
+    # floating-point error; store them exactly so they can be used as counts.
+    whole <- abs(n_total_new - round(n_total_new)) <=
+      sqrt(.Machine$double.eps) * pmax(1, abs(n_total_new))
+    n_total_new[whole] <- round(n_total_new[whole])
+
     result$n_total <- n_total_new
     result$n1 <- n_total_new / (1 + ratio)
     result$n2 <- n_total_new * ratio / (1 + ratio)
