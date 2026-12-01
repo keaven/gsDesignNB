@@ -2,6 +2,17 @@
 
 ## gsDesignNB 0.5.0
 
+- Added
+  [`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) with
+  `gsDesign` information-fraction timing semantics, solving interim
+  dates from expected information while keeping the final at the fixed
+  design’s calendar duration;
+  [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
+  retains explicit calendar timing, and
+  [`sim_gs_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sim_gs_nbinom.md)
+  can use either design’s dates directly and reports planned and
+  achieved information fractions
+  ([\#55](https://github.com/keaven/gsDesignNB/issues/55)).
 - Now requires gsDesign \>= 3.11.0, so the harm-bound arguments
   (`sfharm`, `sfharmparam`, `testUpper`, `testLower`, `testHarm`) are
   passed to

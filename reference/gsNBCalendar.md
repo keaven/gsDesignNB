@@ -2,7 +2,10 @@
 
 Creates a group sequential design for negative binomial outcomes based
 on sample size calculations from
-[`sample_size_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sample_size_nbinom.md).
+[`sample_size_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sample_size_nbinom.md)
+and specified calendar analysis times. Use
+[`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) to
+plan analyses by expected information fractions.
 
 ## Usage
 
@@ -171,13 +174,14 @@ gsNBCalendar(
   Vector of calendar times for each analysis. Must have length k. These
   times are stored in the `T` element and displayed by
   [`gsDesign::gsBoundSummary()`](https://keaven.github.io/gsDesign//reference/gsBoundSummary.html).
+  Required.
 
 ## Value
 
 An object of class `gsNB` which inherits from `gsDesign` and
 `sample_size_nbinom_result`. While the final sample size would be
 planned total enrollment, interim analysis sample sizes are the expected
-number enrolled at the times specified in `analysis_times`. Output value
+number enrolled at the supplied or solved calendar times. Output value
 contains all elements from
 [`gsDesign::gsDesign()`](https://keaven.github.io/gsDesign//reference/gsDesign.html)
 plus:
@@ -228,7 +232,7 @@ plus:
 
 - T:
 
-  Calendar time at each analysis (if `analysis_times` provided)
+  Supplied or solved calendar time at each analysis
 
 - testUpper:
 
@@ -250,6 +254,11 @@ information at each analysis.
 
 Jennison, C. and Turnbull, B.W. (2000), *Group Sequential Methods with
 Applications to Clinical Trials*. Boca Raton: Chapman and Hall.
+
+## See also
+
+[`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) for
+expected-information timing.
 
 ## Examples
 

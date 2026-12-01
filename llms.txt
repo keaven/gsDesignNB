@@ -123,6 +123,9 @@ estimate information for monitoring or SSR.
 Extend negative binomial designs to group sequential monitoring via
 gsDesign boundaries.
 
+- [`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) :
+  Group sequential negative binomial design with information-fraction
+  timing
 - [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
   : Group sequential design for negative binomial outcomes
 - [`update_gsNB()`](https://keaven.github.io/gsDesignNB/reference/update_gsNB.md)

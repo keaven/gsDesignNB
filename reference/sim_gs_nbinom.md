@@ -54,8 +54,9 @@ sim_gs_nbinom(
 
 - analysis_times:
 
-  Vector of calendar times for interim and final analyses. Optional if
-  `cuts` is provided.
+  Vector of calendar times for interim and final analyses. Defaults to
+  `design$T` for a `gsNB` design when `cuts` is not provided. These
+  dates remain fixed regardless of observed information.
 
 - n_target:
 
@@ -64,9 +65,13 @@ sim_gs_nbinom(
 
 - design:
 
-  An object of class `gsNB` or `sample_size_nbinom_result`. Used to
-  extract planning parameters (`lambda1`, `lambda2`, `ratio`) for
-  blinded information estimation.
+  An object of class `gsNB` from
+  [`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) or
+  [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md),
+  or a `sample_size_nbinom_result` from
+  [`sample_size_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sample_size_nbinom.md).
+  Used to extract planning parameters (`lambda1`, `lambda2`, `ratio`)
+  for blinded information estimation.
 
 - data_cut:
 
@@ -217,6 +222,36 @@ trial. Columns include:
 
   Estimated blinded statistical information (Method of Moments)
 
+- planned_info:
+
+  Planned information at this analysis for a `gsNB` design, otherwise
+  `NA`
+
+- planned_info_fraction:
+
+  Planned information fraction for a `gsNB` design, otherwise `NA`
+
+- planned_final_info:
+
+  Planned final information (`design$n.I[design$k]` for a `gsNB` design,
+  otherwise `1 / design$variance`)
+
+- info_fraction_unblinded_ml:
+
+  Unblinded ML information divided by planned final information
+
+- info_fraction_blinded_ml:
+
+  Blinded ML information divided by planned final information
+
+- info_fraction_unblinded_mom:
+
+  Unblinded MoM information divided by planned final information
+
+- info_fraction_blinded_mom:
+
+  Blinded MoM information divided by planned final information
+
 ## Details
 
 ### Parallel execution
@@ -311,11 +346,21 @@ head(sim_results)
 #> 2      5.5054966         5.5054966       5.2833148           5.801325
 #> 3      0.5000001         0.5000001       0.4799814           0.500000
 #> 4      4.5676764         4.5676764       4.3857137           4.692655
-#>   info_blinded_mom
-#> 1         2.400000
-#> 2         5.606178
-#> 3         0.480000
-#> 4         4.513762
+#>   info_blinded_mom planned_info planned_info_fraction planned_final_info
+#> 1         2.400000           NA                    NA           48.48066
+#> 2         5.606178           NA                    NA           48.48066
+#> 3         0.480000           NA                    NA           48.48066
+#> 4         4.513762           NA                    NA           48.48066
+#>   info_fraction_unblinded_ml info_fraction_blinded_ml
+#> 1                 0.04950679              0.049499088
+#> 2                 0.11356067              0.108977775
+#> 3                 0.01031339              0.009900471
+#> 4                 0.09421646              0.090463154
+#>   info_fraction_unblinded_mom info_fraction_blinded_mom
+#> 1                  0.04950427               0.049504274
+#> 2                  0.11966267               0.115637412
+#> 3                  0.01031339               0.009900855
+#> 4                  0.09679436               0.093104389
 
 if (FALSE) { # \dontrun{
 # Parallel execution (requires future and future.apply)

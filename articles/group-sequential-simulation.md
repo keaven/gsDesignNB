@@ -12,8 +12,10 @@ library(lt)
 This vignette demonstrates how to create a group sequential design for
 negative binomial outcomes using
 [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
-and simulate the design to confirm design operating characteristics
-using
+for specified calendar times or
+[`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) for
+expected information fractions, and simulate the design to confirm
+design operating characteristics using
 [`sim_gs_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sim_gs_nbinom.md),
 [`check_gs_bound()`](https://keaven.github.io/gsDesignNB/reference/check_gs_bound.md),
 and
@@ -119,6 +121,50 @@ gs_nb_calendar <- gsNBCalendar(
 )
 gs_nb <- gsDesignNB::toInteger(gs_nb_calendar)
 ```
+
+Alternatively, use
+[`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md) to
+specify expected information fractions with `timing`, as in
+[`gsDesign()`](https://keaven.github.io/gsDesign//reference/gsDesign.html).
+Supply either the interim fractions or all fractions ending in `1`; the
+default is equally spaced information fractions.
+[`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
+requires explicit calendar times instead. Both constructors return the
+same `gsNB` class. Calendar dates are solved from the fixed design’s
+expected information, including its enrollment pattern, dropout, maximum
+follow-up, and event gaps. The final remains at
+`nb_ss$inputs$trial_duration`, and a common multiplier of the enrollment
+rates does not change the solved dates. Spending is determined by the
+[`gsDesign()`](https://keaven.github.io/gsDesign//reference/gsDesign.html)
+call, with optional `usTime` and `lsTime`.
+
+``` r
+
+gs_nb_info <- gsNB(nb_ss, k = 3, timing = c(0.5, 0.75)) |>
+  gsDesignNB::toInteger()
+data.frame(
+  analysis = seq_len(gs_nb_info$k),
+  calendar_time = gs_nb_info$T,
+  information_fraction = gs_nb_info$timing,
+  expected_information = gs_nb_info$n.I
+)
+#>   analysis calendar_time information_fraction expected_information
+#> 1        1      11.11005                 0.50             34.73401
+#> 2        2      14.54898                 0.75             52.10101
+#> 3        3      24.00000                 1.00             69.46801
+```
+
+To verify the asymptotic design by simulation, pass `gs_nb_info` as
+`design` to
+[`sim_gs_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sim_gs_nbinom.md)
+and omit `analysis_times` and `cuts` to use its solved calendar dates.
+Use enrollment rates scaled to its final sample size, as in the
+simulation setup below. Observed information does not move these dates.
+The result includes `planned_info`, `planned_info_fraction`, and
+`planned_final_info`, together with achieved fractions for blinded and
+unblinded ML and MoM information. These achieved fractions are relative
+to planned final information and can be below or above `1` at the final
+analysis.
 
 Textual group sequential design summary:
 
@@ -441,7 +487,9 @@ designs with negative binomial outcomes:
     for a fixed design
 2.  **Group sequential design** using
     [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md)
-    to add interim analyses
+    for calendar times or
+    [`gsNB()`](https://keaven.github.io/gsDesignNB/reference/gsNB.md)
+    for expected-information timing to add interim analyses
 3.  **Simulation** using
     [`sim_gs_nbinom()`](https://keaven.github.io/gsDesignNB/reference/sim_gs_nbinom.md)
     to generate trial data and perform analyses

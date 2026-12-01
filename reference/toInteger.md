@@ -51,7 +51,7 @@ randomization ratio. When calendar analysis times are available, interim
 sample sizes remain expected enrollment counts at those calendar times
 after rescaling the accrual rate to the rounded final sample size.
 
-When `analysis_times` were provided to
+For supplied or solved calendar times from
 [`gsNBCalendar()`](https://keaven.github.io/gsDesignNB/reference/gsNBCalendar.md),
 expected events, exposure, and statistical information (`n.I`) are
 recomputed at each analysis time based on the new sample size and
