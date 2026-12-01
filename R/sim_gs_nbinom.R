@@ -13,9 +13,11 @@
 #' @param event_gap Event gap duration. If `NULL`, inherits
 #'   `design$inputs$event_gap` when available; otherwise defaults to `0`.
 #' @param analysis_times Vector of calendar times for interim and final analyses.
-#'   Optional if `cuts` is provided.
+#'   Defaults to `design$T` for a `gsNB` design when `cuts` is not provided.
+#'   These dates remain fixed regardless of observed information.
 #' @param n_target Total sample size to enroll (optional, if not defined by `enroll_rate`).
-#' @param design An object of class `gsNB` or `sample_size_nbinom_result`.
+#' @param design An object of class `gsNB` from [gsNB()] or [gsNBCalendar()],
+#'   or a `sample_size_nbinom_result` from [sample_size_nbinom()].
 #'   Used to extract planning parameters (`lambda1`, `lambda2`, `ratio`) for blinded
 #'   information estimation.
 #' @param data_cut Function to cut data for analysis. Defaults to [cut_data_by_date()].
@@ -99,6 +101,17 @@
 #'     \item{info_blinded_ml}{Estimated blinded statistical information (ML)}
 #'     \item{info_unblinded_mom}{Observed unblinded statistical information (Method of Moments)}
 #'     \item{info_blinded_mom}{Estimated blinded statistical information (Method of Moments)}
+#'     \item{planned_info}{Planned information at this analysis for a `gsNB` design, otherwise `NA`}
+#'     \item{planned_info_fraction}{Planned information fraction for a `gsNB` design, otherwise `NA`}
+#'     \item{planned_final_info}{Planned final information (`design$n.I[design$k]` for a `gsNB` design, otherwise `1 / design$variance`)}
+#'     \item{info_fraction_unblinded_ml}{Unblinded ML information divided by planned final information}
+#'     \item{info_fraction_blinded_ml}{Blinded ML information divided by planned final information}
+#'     \item{info_fraction_unblinded_mom}{Unblinded MoM information divided by planned final information}
+#'     \item{info_fraction_blinded_mom}{Blinded MoM information divided by planned final information}
+#'     \item{info_blinded_final_projected}{Final information projected using the
+#'       current blinded nuisance estimates and the planned enrollment cap}
+#'     \item{blinded_fallback}{Blinded nuisance-estimation method}
+#'     \item{status}{`"analyzed"` or `"skipped"` when an interim reaches the final deadline}
 #'   }
 #'
 #' @importFrom data.table as.data.table
@@ -174,6 +187,9 @@ sim_gs_nbinom <- function(
   }
 
   if (is.null(cuts)) {
+    if (is.null(analysis_times) && inherits(design, "gsNB")) {
+      analysis_times <- design$T
+    }
     if (is.null(analysis_times)) {
       stop("Either analysis_times or cuts must be provided.")
     }
@@ -182,6 +198,24 @@ sim_gs_nbinom <- function(
   }
 
   n_analyses <- length(cuts)
+  final_calendar <- if (inherits(design, "gsNB")) {
+    if (!is.null(cuts[[n_analyses]]$planned_calendar)) {
+      cuts[[n_analyses]]$planned_calendar
+    } else utils::tail(design$T, 1)
+  } else NULL
+  projection_accrual <- if (inherits(design, "gsNB")) .gs_nb_accrual(design) else NULL
+
+  planned_final_info <- if (inherits(design, "gsNB")) {
+    utils::tail(design$n.I, 1)
+  } else {
+    1 / design$variance
+  }
+  planned_info <- rep(NA_real_, n_analyses)
+  planned_info_fraction <- rep(NA_real_, n_analyses)
+  if (inherits(design, "gsNB") && n_analyses == design$k) {
+    planned_info <- design$n.I
+    planned_info_fraction <- design$timing
+  }
 
   # Extract planning parameters for blinded info estimation
   inputs <- if (inherits(design, "gsNB")) design$nb_design$inputs else design$inputs
@@ -228,8 +262,15 @@ sim_gs_nbinom <- function(
       # Default max_date to something reasonable if not provided?
       # get_cut_date defaults to Inf.
 
-      cut_time <- do.call(get_cut_date, cut_args)
-      last_cut_time <- cut_time
+      if (!is.null(final_calendar)) {
+        cut_args$max_date <- if (is.null(cut_args$max_date)) final_calendar else
+          min(cut_args$max_date, final_calendar)
+      }
+      cut_time <- if (!is.null(final_calendar) && k == n_analyses) {
+        final_calendar
+      } else do.call(get_cut_date, cut_args)
+      skipped <- !is.null(final_calendar) && k < n_analyses && cut_time >= final_calendar
+      if (!skipped) last_cut_time <- cut_time
 
       # Cut data
       cut_data <- data_cut(sim_data, cut_date = cut_time, event_gap = event_gap)
@@ -275,13 +316,15 @@ sim_gs_nbinom <- function(
       info_blinded_ml <- NA_real_
       info_unblinded_mom <- NA_real_
       info_blinded_mom <- NA_real_
+      info_blinded_final_projected <- NA_real_
+      blinded_fallback <- NA_character_
       
       # Legacy columns (mapped to ML)
       blinded_info <- NA_real_
       unblinded_info <- NA_real_
 
       # Run analysis if sufficient data
-      if (n_enrolled >= 4 && events_total >= 2) {
+      if (!skipped && n_enrolled >= 4 && events_total >= 2) {
         
         # --- 1. Unblinded ML ---
         test_res <- tryCatch(mutze_test(cut_data, test_type = test_type), error = function(e) NULL)
@@ -298,15 +341,25 @@ sim_gs_nbinom <- function(
         }
 
         # --- 2. Blinded ML ---
-        blinded_res <- calculate_blinded_info(
+        blinded_res <- tryCatch(calculate_blinded_info(
             cut_data,
             ratio = ratio_plan,
             lambda1_planning = lambda1_plan,
             lambda2_planning = lambda2_plan,
             event_gap = event_gap
-        )
-        info_blinded_ml <- blinded_res$blinded_info
-        blinded_info <- info_blinded_ml
+        ), error = function(error) NULL)
+        if (!is.null(blinded_res)) {
+          info_blinded_ml <- blinded_res$blinded_info
+          blinded_info <- info_blinded_ml
+          blinded_fallback <- blinded_res$fallback
+          if (!is.null(projection_accrual)) {
+            info_blinded_final_projected <- tryCatch(.gs_nb_projected_info(
+              blinded_res, projection_accrual$rate, projection_accrual$duration,
+              final_calendar, inputs$dropout_rate, max_followup, event_gap, ratio_plan,
+              analysis_time = cut_time, n_observed = n_enrolled
+            ), error = function(error) NA_real_)
+          }
+        }
         
         # --- Helper for Info Calculation ---
         # Calculates Fisher info for log-rate-ratio given specific parameters and data
@@ -403,7 +456,17 @@ sim_gs_nbinom <- function(
         info_unblinded_ml = info_unblinded_ml,
         info_blinded_ml = info_blinded_ml,
         info_unblinded_mom = info_unblinded_mom,
-        info_blinded_mom = info_blinded_mom
+        info_blinded_mom = info_blinded_mom,
+        planned_info = planned_info[k],
+        planned_info_fraction = planned_info_fraction[k],
+        planned_final_info = planned_final_info,
+        info_fraction_unblinded_ml = info_unblinded_ml / planned_final_info,
+        info_fraction_blinded_ml = info_blinded_ml / planned_final_info,
+        info_fraction_unblinded_mom = info_unblinded_mom / planned_final_info,
+        info_fraction_blinded_mom = info_blinded_mom / planned_final_info,
+        info_blinded_final_projected = info_blinded_final_projected,
+        blinded_fallback = blinded_fallback,
+        status = if (skipped) "skipped" else "analyzed"
       )
     }
     do.call(rbind, res_list)

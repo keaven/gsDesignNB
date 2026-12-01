@@ -52,7 +52,9 @@ reference:
     desc: >
       Extend negative binomial designs to group sequential monitoring via gsDesign boundaries.
     contents:
+      - gsNB
       - gsNBCalendar
+      - gsNBPower
       - update_gsNB
       - toInteger
       - summary.gsNB
@@ -68,12 +70,6 @@ reference:
       - impute_nb_mar
       - impute_nb_mnar_ref
       - impute_nb_composite
-
-  - title: "Documentation site"
-    desc: >
-      Preview the pkgdown website locally over HTTP (avoids unstyled `file://` pages).
-    contents:
-      - preview_pkgdown_site
 
   - title: "Interactive prototype"
     desc: >
@@ -126,6 +122,8 @@ articles:
   - title: "Group sequential monitoring"
     contents:
       - group-sequential-simulation
+      - group-sequential-power
+      - group-sequential-power-study
       - completers-interim-example
 
   - title: "Sample size re-estimation"

@@ -10,13 +10,13 @@ gsNBCalendar(
   test.type = 4,
   alpha = 0.025,
   beta = 0.1,
-  astar = 0,
+  astar = 0.1,
   delta = 0,
   sfu = gsDesign::sfHSD,
   sfupar = -4,
   sfl = gsDesign::sfHSD,
   sflpar = -2,
-  sfharm = gsDesign::sfHSD,
+  sfharm = gsDesign::sfLDPocock,
   sfharmparam = -2,
   testUpper = TRUE,
   testLower = TRUE,
@@ -51,9 +51,13 @@ Default is 4.}
 
 \item{beta}{Type II error (1 - power). Default is 0.1.}
 
-\item{astar}{For test.type 5 or 6, allocated Type I error for the lower
-bound. For test.type 7 or 8, total probability of crossing the harm bound
-under the null. Default is 0 (set to \code{1 - alpha} internally when needed).}
+\item{astar}{For test.type 5 or 6, total null spending for the lower
+bound. For test.type 7 or 8, total null spending for the harm bound.
+Default is 0.1, matching \code{gsDesign} 4.0.0. Specify \code{astar = 1 - alpha} to
+reproduce the earlier test.type 5 or 6 default, where the lower and upper
+bounds meet at the final analysis. \code{astar = 0} is deprecated in
+\code{gsDesign} 4.0.0 and triggers a warning from \code{\link[gsDesign:gsDesign]{gsDesign::gsDesign()}}.
+Ignored for test.type 1 to 4.}
 
 \item{delta}{Standardized effect size. Default is 0 (computed from design).}
 
@@ -66,9 +70,10 @@ under the null. Default is 0 (set to \code{1 - alpha} internally when needed).}
 \item{sflpar}{Parameter for lower spending function. Default is -2.}
 
 \item{sfharm}{Spending function for the harm bound (test.type 7 or 8).
-Default is \code{gsDesign::sfHSD}.}
+Default is \code{gsDesign::sfLDPocock}, matching \code{gsDesign} 4.0.0.}
 
-\item{sfharmparam}{Parameter for the harm spending function. Default is -2.}
+\item{sfharmparam}{Parameter for the harm spending function. Default is -2
+(not used by \code{sfLDPocock}).}
 
 \item{testUpper}{Logical scalar or vector of length \code{k} specifying which
 analyses include an upper (efficacy) bound. \code{TRUE} (default) means all
@@ -96,13 +101,14 @@ Default is 18.}
 
 \item{analysis_times}{Vector of calendar times for each analysis.
 Must have length k. These times are stored in the \code{T}
-element and displayed by \code{\link[gsDesign:gsBoundSummary]{gsDesign::gsBoundSummary()}}.}
+element and displayed by \code{\link[gsDesign:gsBoundSummary]{gsDesign::gsBoundSummary()}}. Required.}
 }
 \value{
 An object of class \code{gsNB} which inherits from \code{gsDesign}
 and \code{sample_size_nbinom_result}.
 While the final sample size would be planned total enrollment, interim analysis
-sample sizes are the expected number enrolled at the times specified in \code{analysis_times}.
+sample sizes are the expected number enrolled at the supplied or solved
+calendar times.
 Output value contains all elements from
 \code{\link[gsDesign:gsDesign]{gsDesign::gsDesign()}} plus:
 \describe{
@@ -117,7 +123,7 @@ Output value contains all elements from
 \item{exposure_at_risk1}{A vector with expected at-risk exposure per analysis for group 1}
 \item{exposure_at_risk2}{A vector with expected at-risk exposure per analysis for group 2}
 \item{variance}{A vector with variance of log rate ratio per analysis}
-\item{T}{Calendar time at each analysis (if \code{analysis_times} provided)}
+\item{T}{Supplied or solved calendar time at each analysis}
 \item{testUpper}{Logical vector indicating which analyses have an efficacy bound}
 \item{testLower}{Logical vector indicating which analyses have a futility bound}
 \item{testHarm}{Logical vector indicating which analyses have a harm bound
@@ -128,7 +134,8 @@ at each analysis.
 }
 \description{
 Creates a group sequential design for negative binomial outcomes based on
-sample size calculations from \code{\link[=sample_size_nbinom]{sample_size_nbinom()}}.
+sample size calculations from \code{\link[=sample_size_nbinom]{sample_size_nbinom()}} and specified calendar
+analysis times. Use \code{\link[=gsNB]{gsNB()}} to plan analyses by expected information fractions.
 }
 \examples{
 # First create a sample size calculation
@@ -156,4 +163,7 @@ gs_selective
 Jennison, C. and Turnbull, B.W. (2000),
 \emph{Group Sequential Methods with Applications to Clinical Trials}.
 Boca Raton: Chapman and Hall.
+}
+\seealso{
+\code{\link[=gsNB]{gsNB()}} for expected-information timing.
 }
