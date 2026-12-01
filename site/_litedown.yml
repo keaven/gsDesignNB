@@ -2,7 +2,7 @@ site:
   manual:
     Sample size calculation:
       desc: "Plan fixed negative binomial designs for recurrent-event outcomes, with Wald or score-test sizing."
-      contents: [sample_size_nbinom, print.sample_size_nbinom_result, summary.sample_size_nbinom_result, print.sample_size_nbinom_summary]
+      contents: [sample_size_nbinom, print.sample_size_nbinom_result, summary.sample_size_nbinom_result, print.sample_size_nbinom_summary, dropout_rate_from_followup]
     Simulation:
       desc: "Simulate recurrent-event data, seasonal intensity patterns, and NB monitoring or SSR scenarios."
       contents: [nb_sim, nb_sim_seasonal, sim_gs_nbinom, sim_ssr_nbinom, check_gs_bound, summarize_gs_sim, summarize_ssr_sim]
@@ -23,7 +23,7 @@ site:
       contents: [gsDesign, gsBoundSummary, sfBetaDist, sfCauchy, sfExponential, sfExtremeValue, sfExtremeValue2, sfGapped, sfHSD, sfLDOF, sfLDPocock, sfLinear, sfLogistic, sfNormal, sfPoints, sfPower, sfStep, sfTDist, sfTrimmed, sfTruncated, sfXG1, sfXG2, sfXG3]
   articles:
     Design fundamentals:
-      contents: [sample-size-nbinom, non-inferiority-example]
+      contents: [sample-size-nbinom, dropout-assumptions, non-inferiority-example]
     Simulation and validation:
       contents: [simulation-example, seasonal-simulation, verification-simulation, score-vs-wald-simulation]
     Group sequential monitoring:
