@@ -4,6 +4,8 @@
 
 - [Sample size calculation for negative binomial
   outcomes](https://keaven.github.io/gsDesignNB/articles/sample-size-nbinom.md):
+- [Dropout
+  assumptions](https://keaven.github.io/gsDesignNB/articles/dropout-assumptions.md):
 - [Non-inferiority and super-superiority
   designs](https://keaven.github.io/gsDesignNB/articles/non-inferiority-example.md):
 

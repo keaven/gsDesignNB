@@ -43,6 +43,16 @@
   can use either design’s dates directly and reports planned and
   achieved information fractions
   ([\#55](https://github.com/keaven/gsDesignNB/issues/55)).
+- Added
+  [`dropout_rate_from_followup()`](https://keaven.github.io/gsDesignNB/reference/dropout_rate_from_followup.md)
+  for calibrating exponential dropout under a common follow-up cap,
+  added a published PASS sample-size regression benchmark, and corrected
+  the Wald method number in the function documentation
+  ([\#58](https://github.com/keaven/gsDesignNB/issues/58)).
+- Added a “Dropout assumptions” vignette comparing common-exposure,
+  calibrated-dropout, annual-dropout, and inflation-factor conventions,
+  with matching paper and slide content
+  ([\#58](https://github.com/keaven/gsDesignNB/issues/58)).
 - Harm-bound arguments (`sfharm`, `sfharmparam`, `testUpper`,
   `testLower`, `testHarm`) are now passed to
   [`gsDesign::gsDesign()`](https://keaven.github.io/gsDesign//reference/gsDesign.html)

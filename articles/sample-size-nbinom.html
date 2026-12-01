@@ -292,15 +292,13 @@ power by simulation.</p>
 <h3 id="relationship-between-zhu-lakkis-friede-schmidli-and-mutze-et-al-">Relationship between Zhu-Lakkis, Friede-Schmidli, and Mutze et
 al.<a class="anchor" aria-label="anchor" href="#relationship-between-zhu-lakkis-friede-schmidli-and-mutze-et-al-"></a>
 </h3>
-<p>The default Wald sample size formula implemented in
-<code><a href="../reference/sample_size_nbinom.html">sample_size_nbinom()</a></code> corresponds to <strong>Method
-3</strong> of <span class="citation">Zhu and Lakkis (2014)</span>, which
-is the Wald test for the log rate ratio under a negative binomial model
-with a log link and an exposure offset. This same test statistic and
-variance formula are used by <span class="citation">Friede and Schmidli
-(2010)</span> in the context of blinded sample size reestimation and by
-<span class="citation">Mütze et al. (2019)</span> for group sequential
-designs.</p>
+<p>For common, constant exposure, the default Wald sample size formula
+implemented in <code><a href="../reference/sample_size_nbinom.html">sample_size_nbinom()</a></code> corresponds to
+<strong>Method 2</strong> (true-rate variance) in the PASS
+implementation of <span class="citation">Zhu and Lakkis (2014)</span>.
+This same test statistic and variance formula are used by <span class="citation">Friede and Schmidli (2010)</span> in the context of
+blinded sample size reestimation and by <span class="citation">Mütze et
+al. (2019)</span> for group sequential designs.</p>
 <p><strong>What the three references share:</strong></p>
 <p>All three references use the same underlying asymptotic result for
 the variance of the MLE of the log rate ratio. For a single subject
@@ -339,9 +337,9 @@ giving the familiar formula above.</p>
 </tr>
 <tr class="even">
 <td align="left"><strong>Methods compared</strong></td>
-<td align="left">Five different test statistics (Methods 1–5)</td>
-<td align="left">One method (equivalent to Zhu Method 3)</td>
-<td align="left">One method (same Wald test)</td>
+<td align="left">Alternative choices for the null variance</td>
+<td align="left">Wald variance under the alternative</td>
+<td align="left">Wald variance under the alternative</td>
 </tr>
 <tr class="odd">
 <td align="left"><strong>Dispersion</strong></td>
@@ -480,6 +478,55 @@ optionally <code>treatment</code>) for the full piecewise
 specification.</p>
 </div>
 <div class="section level3">
+<h3 id="starting-from-average-follow-up">Starting from average follow-up<a class="anchor" aria-label="anchor" href="#starting-from-average-follow-up"></a>
+</h3>
+<p>When everyone could complete the same follow-up duration, use
+<code><a href="../reference/dropout_rate_from_followup.html">dropout_rate_from_followup()</a></code> to calibrate an exponential
+dropout hazard:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dropout_rate_from_followup.html">dropout_rate_from_followup</a></span><span class="op">(</span>mean_followup <span class="op">=</span> <span class="fl">0.9</span>, max_followup <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">delta</span></span>
+<span><span class="co">#&gt; [1] 0.2145557</span></span></code></pre></div>
+<p>Both times are in years here, so <code>delta</code> is a hazard per
+year. This assumes independent exponential dropout with a common
+one-year potential follow-up; the mean alone does not determine a
+dropout distribution. With staggered enrollment and an earlier calendar
+cutoff, administrative censoring must also be accounted for. The
+individual log exposure is the regression offset; the overall mean is a
+planning input.</p>
+</div>
+<div class="section level3">
+<h3 id="comparing-with-pass">Comparing with PASS<a class="anchor" aria-label="anchor" href="#comparing-with-pass"></a>
+</h3>
+<p>The <a href="https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/PASS/Tests_for_the_Ratio_of_Two_Negative_Binomial_Rates.pdf" class="external-link">PASS
+procedure documentation</a> uses common constant exposure for its
+rate-ratio calculation. Under that assumption,
+<code>test_type = "wald"</code> matches its true-rate variance method
+(M2), while <code>test_type = "score"</code> matches its pooled-rate
+method (M3) for superiority with common dispersion. These labels
+describe sizing formulas, not identical finite-sample tests.</p>
+<p>Example 2 gives 1,131 participants per group. It can be reproduced
+with:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pass_design</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
+<span>  lambda1 <span class="op">=</span> <span class="fl">0.66</span>, lambda2 <span class="op">=</span> <span class="fl">0.66</span> <span class="op">*</span> <span class="fl">0.8</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  power <span class="op">=</span> <span class="fl">0.9</span>, alpha <span class="op">=</span> <span class="fl">0.05</span>, sided <span class="op">=</span> <span class="fl">2</span>, test_type <span class="op">=</span> <span class="st">"score"</span>,</span>
+<span>  accrual_rate <span class="op">=</span> <span class="fl">100</span>, accrual_duration <span class="op">=</span> <span class="fl">1</span>, trial_duration <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  max_followup <span class="op">=</span> <span class="fl">0.9</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>control <span class="op">=</span> <span class="va">pass_design</span><span class="op">$</span><span class="va">n1</span>, treatment <span class="op">=</span> <span class="va">pass_design</span><span class="op">$</span><span class="va">n2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   control treatment </span></span>
+<span><span class="co">#&gt;      1131      1131</span></span></code></pre></div>
+<p>Here every participant has exactly 0.9 years of exposure. Calibrating
+dropout to obtain the same <em>mean</em> with a one-year cap introduces
+variation in exposure, so the package’s variance inflation can produce a
+different sample size. When investigating a discrepancy, match time
+units, dispersion convention, one- or two-sided alpha, the variance
+method, and per-group versus total sample size. Check separately for any
+inflation for participants with no usable data; that differs from
+retaining their partial follow-up under the dropout model.</p>
+</div>
+<div class="section level3">
 <h3 id="maximum-follow-up">Maximum follow-up<a class="anchor" aria-label="anchor" href="#maximum-follow-up"></a>
 </h3>
 <p>If <code>max_followup</code> (<span class="math inline">\(F\)</span>)
@@ -607,7 +654,7 @@ illustrates the correction factor <span class="math inline">\(1 -
 k\lambda g / (1+\lambda g)^2\)</span> for selected parameter
 combinations. The correction is negligible when <span class="math inline">\(k\)</span> or <span class="math inline">\(g\)</span> is small, but can reach 5–10% for
 high-dispersion, high-rate, large-gap scenarios.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Show correction magnitude for various parameter combos</span></span>
 <span><span class="va">params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span>
 <span>  lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span><span class="op">)</span>,</span>
@@ -751,7 +798,7 @@ high-dispersion, high-rate, large-gap scenarios.</p>
 <p>We verify the average exposure computation by simulating trials with
 known parameters and comparing the simulated average exposure to the
 theoretical prediction.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Design parameters</span></span>
@@ -976,7 +1023,7 @@ alternative through <span class="math inline">\(V_0\)</span> and <span class="ma
 <li>Trial duration 12 months (implying average exposure of 6
 months)</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1009,7 +1056,7 @@ months)</li>
 </ul>
 <p>The function automatically calculates the average exposure based on
 this accrual pattern.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1034,7 +1081,7 @@ this accrual pattern.</p>
 </h3>
 <p>Same design as above, but with a 5% dropout rate per unit time and a
 maximum follow-up of 6 months.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1063,7 +1110,7 @@ maximum follow-up of 6 months.</p>
 </h3>
 <p>Suppose the control group has a higher dropout rate (10%) than the
 treatment group (5%).</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1093,7 +1140,7 @@ treatment group (5%).</p>
 <p>Using the accrual rates and design from the previous example, suppose
 we want to calculate the power if the treatment effect is smaller (<span class="math inline">\(\lambda_2 = 0.4\)</span> instead of <span class="math inline">\(0.3\)</span>). We use the
 <code>accrual_rate</code> computed in the previous step.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Store the result from the previous calculation</span></span>
 <span><span class="va">design_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -1135,7 +1182,7 @@ we want to calculate the power if the treatment effect is smaller (<span class="
 <h3 id="unequal-allocation">Unequal allocation<a class="anchor" aria-label="anchor" href="#unequal-allocation"></a>
 </h3>
 <p>Sample size with a 2:1 allocation ratio (<span class="math inline">\(n_2 = 2 n_1\)</span>).</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">0.3</span>,</span>
@@ -1162,7 +1209,7 @@ we want to calculate the power if the treatment effect is smaller (<span class="
 0.055 years). Note how the at-risk exposure differs between groups
 because the group with the higher event rate (<span class="math inline">\(\lambda_1 = 2.0\)</span>) spends more time in gap
 periods than the group with the lower rate (<span class="math inline">\(\lambda_2 = 1.0\)</span>).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sample_size_nbinom.html">sample_size_nbinom</a></span><span class="op">(</span></span>
 <span>  lambda1 <span class="op">=</span> <span class="fl">2.0</span>,</span>
 <span>  lambda2 <span class="op">=</span> <span class="fl">1.0</span>,</span>

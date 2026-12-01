@@ -3,7 +3,7 @@
 Computes the sample size (or power) for comparing two treatment groups
 assuming negative binomial distributed event counts. When
 `test_type = "wald"` (default), the formula uses a single variance
-evaluated under the alternative, corresponding to Method 3 of Zhu &
+evaluated under the alternative, corresponding to Method 2 of Zhu &
 Lakkis (2014) and the formulas of Friede & Schmidli (2010) and Mutze et
 al. (2019). When `test_type = "score"`, separate null and alternative
 variances are used (Farrington & Manning style), aligning the
@@ -238,7 +238,10 @@ The expected exposure for a patient with potential follow-up \\u\\ is
 \\m(u) = \int_0^u S(t)\\dt\\, computed as a sum of exponential integrals
 over each piece. For a single constant rate \\\delta \> 0\\ this
 simplifies to \\m(u) = (1 - e^{-\delta u})/\delta\\. The overall average
-is a weighted mean across accrual segments.
+is a weighted mean across accrual segments. See
+[`dropout_rate_from_followup()`](https://keaven.github.io/gsDesignNB/reference/dropout_rate_from_followup.md)
+to calibrate a constant dropout hazard from a known average follow-up
+under a common potential follow-up cap.
 
 ### Variance inflation
 

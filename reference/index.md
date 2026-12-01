@@ -13,6 +13,8 @@ Wald or score-test sizing.
   : Summary for sample_size_nbinom_result objects
 - [`print(`*`<sample_size_nbinom_summary>`*`)`](https://keaven.github.io/gsDesignNB/reference/print.sample_size_nbinom_summary.md)
   : Print method for sample_size_nbinom_summary objects
+- [`dropout_rate_from_followup()`](https://keaven.github.io/gsDesignNB/reference/dropout_rate_from_followup.md)
+  : Convert average follow-up to a constant dropout hazard
 
 ## Simulation
 

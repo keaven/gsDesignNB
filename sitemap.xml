@@ -5,6 +5,7 @@
 <url><loc>https://keaven.github.io/gsDesignNB/articles/ai-skills.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/articles/blinded-info-diagnostics.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/articles/completers-interim-example.html</loc></url>
+<url><loc>https://keaven.github.io/gsDesignNB/articles/dropout-assumptions.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/articles/group-sequential-power-study.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/articles/group-sequential-power.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/articles/group-sequential-simulation.html</loc></url>
@@ -31,6 +32,7 @@
 <url><loc>https://keaven.github.io/gsDesignNB/reference/cut_date_for_completers.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/reference/dot-bootstrap_by_cluster.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/reference/dot-impute_nb_draw.html</loc></url>
+<url><loc>https://keaven.github.io/gsDesignNB/reference/dropout_rate_from_followup.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/reference/estimate_nb_mom.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/reference/fit_nb_glmm.html</loc></url>
 <url><loc>https://keaven.github.io/gsDesignNB/reference/get_analysis_date.html</loc></url>

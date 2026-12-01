@@ -5,6 +5,7 @@ articles:
   ai-skills: ai-skills.html
   blinded-info-diagnostics: blinded-info-diagnostics.html
   completers-interim-example: completers-interim-example.html
+  dropout-assumptions: dropout-assumptions.html
   group-sequential-power-study: group-sequential-power-study.html
   group-sequential-power: group-sequential-power.html
   group-sequential-simulation: group-sequential-simulation.html
@@ -18,7 +19,7 @@ articles:
   ssr-example: ssr-example.html
   ssr-simulation-study: ssr-simulation-study.html
   verification-simulation: verification-simulation.html
-last_built: 2026-12-01T12:29Z
+last_built: 2026-12-01T13:57Z
 urls:
   reference: https://keaven.github.io/gsDesignNB/reference
   article: https://keaven.github.io/gsDesignNB/articles

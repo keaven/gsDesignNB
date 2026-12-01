@@ -8,7 +8,7 @@
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Sample size calculation for negative binomial outcomes — sample_size_nbinom"><meta name="description" content="Computes the sample size (or power) for comparing two treatment groups
 assuming negative binomial distributed event counts. When
 test_type = &quot;wald&quot; (default), the formula uses a single variance
-evaluated under the alternative, corresponding to Method 3 of
+evaluated under the alternative, corresponding to Method 2 of
 Zhu &amp;amp; Lakkis (2014) and the formulas of Friede &amp;amp; Schmidli (2010)
 and Mutze et al. (2019). When test_type = &quot;score&quot;, separate null
 and alternative variances are used (Farrington &amp;amp; Manning style),
@@ -18,7 +18,7 @@ small difference between Wald and score sizing, so score-test designs should
 be checked by simulation for both Type I error and power."><meta property="og:description" content="Computes the sample size (or power) for comparing two treatment groups
 assuming negative binomial distributed event counts. When
 test_type = &quot;wald&quot; (default), the formula uses a single variance
-evaluated under the alternative, corresponding to Method 3 of
+evaluated under the alternative, corresponding to Method 2 of
 Zhu &amp;amp; Lakkis (2014) and the formulas of Friede &amp;amp; Schmidli (2010)
 and Mutze et al. (2019). When test_type = &quot;score&quot;, separate null
 and alternative variances are used (Farrington &amp;amp; Manning style),
@@ -64,7 +64,7 @@ be checked by simulation for both Type I error and power."></head><body>
     <p>Computes the sample size (or power) for comparing two treatment groups
 assuming negative binomial distributed event counts. When
 <code>test_type = "wald"</code> (default), the formula uses a single variance
-evaluated under the alternative, corresponding to Method 3 of
+evaluated under the alternative, corresponding to Method 2 of
 Zhu &amp; Lakkis (2014) and the formulas of Friede &amp; Schmidli (2010)
 and Mutze et al. (2019). When <code>test_type = "score"</code>, separate null
 and alternative variances are used (Farrington &amp; Manning style),
@@ -289,7 +289,9 @@ potential follow-up \(u\) is \(m(u) = \int_0^u S(t)\,dt\), computed
 as a sum of exponential integrals over each piece. For a single constant
 rate \(\delta &gt; 0\) this simplifies to
 \(m(u) = (1 - e^{-\delta u})/\delta\).
-The overall average is a weighted mean across accrual segments.</p>
+The overall average is a weighted mean across accrual segments.
+See <code><a href="dropout_rate_from_followup.html">dropout_rate_from_followup()</a></code> to calibrate a constant dropout hazard
+from a known average follow-up under a common potential follow-up cap.</p>
 </div>
 
 <div class="section">
