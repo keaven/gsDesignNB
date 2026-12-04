@@ -18,6 +18,7 @@ inst/extdata/ssr_type1_null_*.rds
 .positai
 /_extensions/
 paper/gsDesignNB-paper.tex
+paper/gsDesignNB-paper.pdf
 paper/gsDesignNB-paper_files/
 paper/jss.bst
 paper/jss.cls
@@ -31,3 +32,11 @@ papers/
 CRAN-SUBMISSION
 llms.txt
 score_sweep.log
+
+# litedown site: only the config is tracked
+site/*.html
+site/doc/
+site/articles/
+site/playground/*
+!site/playground/_default.Rmd
+!site/playground/setup.R

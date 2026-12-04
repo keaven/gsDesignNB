@@ -1,14 +1,14 @@
 ---
 title: "Asymptotic group sequential power under alternative assumptions"
-output: rmarkdown::html_vignette
+knit: litedown:::knit
 vignette: >
   %\VignetteIndexEntry{Asymptotic group sequential power under alternative assumptions}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+litedown::reactor(collapse = TRUE)
 library(gsDesignNB)
 library(ggplot2)
 library(lt)

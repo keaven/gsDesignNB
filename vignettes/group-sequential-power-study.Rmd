@@ -1,14 +1,14 @@
 ---
 title: "Simulation evaluation of group sequential spending strategies"
-output: rmarkdown::html_vignette
+knit: litedown:::knit
 vignette: >
   %\VignetteIndexEntry{Simulation evaluation of group sequential spending strategies}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+litedown::reactor(collapse = TRUE)
 library(gsDesignNB)
 library(ggplot2)
 library(lt)
@@ -51,58 +51,74 @@ if (length(local_paths)) {
   study_path <- local_paths[1]
 }
 study <- if (nzchar(study_path)) readRDS(study_path) else NULL
+has_study <- !is.null(study)
+has_coverage <- has_study && !is.null(study$coverage)
+has_summary <- has_study && !is.null(study$summary)
 ```
 
-```{r results, results='asis'}
-if (is.null(study)) {
-  cat("Production strategy results are not yet bundled. The study specification and existing SSR evidence are available below.\n")
-} else {
-  cat("Saved study mode: **", study$mode, "**.\n\n", sep = "")
-  cat("This saved summary covers **", nrow(study$cells),
-      " simulation cells**, generated on ", study$generated_at,
-      ". It is not a certificate of completion for the full planned study.\n\n", sep = "")
-  if (!is.null(study$coverage)) {
-    print(knitr::kable(study$coverage, row.names = FALSE,
-                       caption = "Completed current-source cells versus the full planned study"))
-    cat("\nExcluded incompatible or non-production checkpoints: ",
-        study$excluded_checkpoints, ".\n\n", sep = "")
-  }
-  print(knitr::kable(study$cells[c("tier", "scenario", "timing_method", "truth",
-                                  "test_type", "cut_rule", "n_sims")],
-                     row.names = FALSE, caption = "Coverage of the loaded summary"))
-  if (study$mode != "production") {
-    cat("These are debug workflow results, not evidence of Type I error calibration.\n\n")
-  }
-  if (!any(study$cells$truth == "null")) {
-    cat("No null cells are included in this summary; these results cannot establish Type I error control.\n\n")
-  }
-  if (!is.null(study$summary)) {
-    selected <- study$summary[study$summary$tier == "A", ]
-    selected$failure_rate <- selected$n_failed / selected$n_sims
-    groups <- split(selected, interaction(selected$truth, selected$policy,
-                    selected$spending, selected$information_estimator, drop = TRUE))
-    display <- do.call(rbind, lapply(groups, function(rows) {
-      data.frame(
-        Truth = rows$truth[1], Policy = rows$policy[1], Spending = rows$spending[1],
-        Estimator = rows$information_estimator[1], Cells = nrow(rows),
-        `Rejection range` = sprintf("%.4f to %.4f", min(rows$rejection_rate), max(rows$rejection_rate)),
-        `Maximum failure rate` = max(rows$failure_rate),
-        `Maximum rejection or failure` = max(rows$rejection_or_failure), check.names = FALSE
-      )
-    }))
-    print(knitr::kable(display, row.names = FALSE, digits = 4,
-                       caption = "Tier A results across completed cells only; ranges are not pooled estimates"))
-    failed_nulls <- selected[selected$truth == "null" & selected$n_failed > 0, ]
-    if (nrow(failed_nulls)) {
-      cat("\nSome recomputed-bound null paths fail. Near-nominal rejection alone therefore does not establish error control.\n\n")
-      print(knitr::kable(failed_nulls[c("scenario", "timing_method", "spending",
-                       "information_estimator", "n_sims", "rejection_rate", "ci_lower",
-                       "ci_upper", "n_failed", "rejection_or_failure")],
-                        row.names = FALSE, digits = 4,
-                        caption = "Null cells with failures, including Monte Carlo intervals and sensitivity"))
-    }
-  }
+```{r, echo=FALSE}
+if (!has_study) {
+  litedown::raw_text("Production strategy results are not yet bundled. The study specification and existing SSR evidence are available below.")
 }
+if (has_study) {
+  litedown::raw_text(sprintf(
+    "Saved study mode: **%s**. This saved summary covers **%s simulation cells**, generated on %s. It is not a certificate of completion for the full planned study.",
+    study$mode, nrow(study$cells), study$generated_at
+  ))
+}
+```
+
+```{r, eval=has_coverage, echo=FALSE}
+lt::lt(study$coverage) |>
+  lt::lt_header(title = "Completed current-source cells versus the full planned study")
+litedown::raw_text(sprintf(
+  "Excluded incompatible or non-production checkpoints: %s.", study$excluded_checkpoints
+))
+```
+
+```{r, eval=has_study, echo=FALSE}
+lt::lt(study$cells[c("tier", "scenario", "timing_method", "truth",
+                     "test_type", "cut_rule", "n_sims")]) |>
+  lt::lt_header(title = "Coverage of the loaded summary")
+```
+
+```{r, eval=has_study, echo=FALSE}
+if (study$mode != "production") {
+  litedown::raw_text("These are debug workflow results, not evidence of Type I error calibration.")
+}
+if (!any(study$cells$truth == "null")) {
+  litedown::raw_text("No null cells are included in this summary; these results cannot establish Type I error control.")
+}
+```
+
+```{r, eval=has_summary, include=FALSE}
+selected <- study$summary[study$summary$tier == "A", ]
+selected$failure_rate <- selected$n_failed / selected$n_sims
+groups <- split(selected, interaction(selected$truth, selected$policy,
+                selected$spending, selected$information_estimator, drop = TRUE))
+display <- do.call(rbind, lapply(groups, function(rows) {
+  data.frame(
+    Truth = rows$truth[1], Policy = rows$policy[1], Spending = rows$spending[1],
+    Estimator = rows$information_estimator[1], Cells = nrow(rows),
+    `Rejection range` = sprintf("%.4f to %.4f", min(rows$rejection_rate), max(rows$rejection_rate)),
+    `Maximum failure rate` = max(rows$failure_rate),
+    `Maximum rejection or failure` = max(rows$rejection_or_failure), check.names = FALSE
+  )
+}))
+failed_nulls <- selected[selected$truth == "null" & selected$n_failed > 0, ]
+```
+
+```{r, eval=has_summary && nrow(selected) > 0, echo=FALSE}
+lt::lt(display) |>
+  lt::lt_header(title = "Tier A results across completed cells only; ranges are not pooled estimates")
+```
+
+```{r, eval=has_summary && nrow(failed_nulls) > 0, echo=FALSE}
+litedown::raw_text("Some recomputed-bound null paths fail. Near-nominal rejection alone therefore does not establish error control.")
+lt::lt(failed_nulls[c("scenario", "timing_method", "spending", "information_estimator",
+                      "n_sims", "rejection_rate", "ci_lower", "ci_upper", "n_failed",
+                      "rejection_or_failure")]) |>
+  lt::lt_header(title = "Null cells with failures, including Monte Carlo intervals and sensitivity")
 ```
 
 Bound failures and missing-statistic paths remain in the simulation denominator.
