@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Asymptotic power for a negative binomial group sequential design</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Asymptotic power for a negative binomial group sequential design</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Evaluates a fixed-size design under alternative rate, dispersion, enrollment,
+dropout, and follow-up assumptions without resizing the trial.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">gsNBPower(
+  design = NULL,
+  lambda1 = NULL,
+  lambda2 = NULL,
+  dispersion = NULL,
+  accrual_rate = NULL,
+  accrual_duration = NULL,
+  trial_duration = NULL,
+  dropout_rate = NULL,
+  max_followup = NULL,
+  event_gap = NULL,
+  ratio = NULL,
+  rr0 = NULL,
+  alpha = NULL,
+  test_type = NULL,
+  planned_calendar = NULL,
+  target_info = NULL,
+  target_events = NULL,
+  min_n = NULL,
+  min_followup = NULL,
+  max_calendar = NULL,
+  boundary_update = c("recompute", "fixed"),
+  spending = c("min_planned_actual", "planned_final", "expected_final", "calendar"),
+  full_spending_at_final = TRUE,
+  usTime = NULL,
+  lsTime = NULL,
+  ...
+)
+
+## S3 method for class 'gsNBPower'
+print(x, ...)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>design</code></td>
+<td>
+<p>A <code>gsNB</code> design, or <code>NULL</code> for a fixed-size specification.</p>
+</td></tr>
+<tr><td><code>lambda1</code>, <code>lambda2</code></td>
+<td>
+<p>Control and experimental rates; omitted values inherit
+the reference design.</p>
+</td></tr>
+<tr><td><code>dispersion</code></td>
+<td>
+<p>NB dispersion, scalar or arm-specific vector.</p>
+</td></tr>
+<tr><td><code>accrual_rate</code>, <code>accrual_duration</code></td>
+<td>
+<p>Piecewise enrollment rates and durations.</p>
+</td></tr>
+<tr><td><code>trial_duration</code></td>
+<td>
+<p>Final calendar date when no design is supplied.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>Dropout hazards, as in <code><a href="sample-size-nbinom.html">sample_size_nbinom()</a></code>.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Maximum patient follow-up.</p>
+</td></tr>
+<tr><td><code>event_gap</code></td>
+<td>
+<p>Minimum gap between counted events.</p>
+</td></tr>
+<tr><td><code>ratio</code></td>
+<td>
+<p>Experimental-to-control allocation ratio.</p>
+</td></tr>
+<tr><td><code>rr0</code></td>
+<td>
+<p>Null rate ratio.</p>
+</td></tr>
+<tr><td><code>alpha</code></td>
+<td>
+<p>One-sided efficacy error budget.</p>
+</td></tr>
+<tr><td><code>test_type</code></td>
+<td>
+<p><code>"score"</code> or <code>"wald"</code>; defaults to the fixed design's test.</p>
+</td></tr>
+<tr><td><code>planned_calendar</code></td>
+<td>
+<p>Calendar analysis dates; defaults to <code>design$T</code>.
+Use <code>NA</code> for an interim determined only by other criteria.</p>
+</td></tr>
+<tr><td><code>target_info</code>, <code>target_events</code></td>
+<td>
+<p>Expected information or event targets at each
+look. Scalars recycle; <code>NA</code> omits a requirement.</p>
+</td></tr>
+<tr><td><code>min_n</code>, <code>min_followup</code></td>
+<td>
+<p>Minimum enrollment followed by a minimum time since
+randomization. These counts do not exclude patients who subsequently drop out.</p>
+</td></tr>
+<tr><td><code>max_calendar</code></td>
+<td>
+<p>Hard calendar caps; defaults to the reference final date.</p>
+</td></tr>
+<tr><td><code>boundary_update</code></td>
+<td>
+<p>Recompute spending boundaries or retain numerical bounds.</p>
+</td></tr>
+<tr><td><code>spending</code></td>
+<td>
+<p><code>"min_planned_actual"</code>, <code>"planned_final"</code>, <code>"expected_final"</code>,
+or <code>"calendar"</code>.</p>
+</td></tr>
+<tr><td><code>full_spending_at_final</code></td>
+<td>
+<p>Spend the full efficacy budget at the final look.</p>
+</td></tr>
+<tr><td><code>usTime</code>, <code>lsTime</code></td>
+<td>
+<p>Optional upper and lower spending-time overrides.</p>
+</td></tr>
+<tr><td><code>...</code></td>
+<td>
+<p>Boundary settings passed to <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code> when <code>design</code>
+is <code>NULL</code>.</p>
+</td></tr>
+<tr><td><code>x</code></td>
+<td>
+<p>A <code>gsNBPower</code> result.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>Power uses a canonical normal approximation with signed log-rate-ratio drift.
+The score approximation uses separate null and alternative variances and
+rescales each numerical Z boundary before canonical integration. These are
+planning approximations, not guarantees for estimated information or random
+analysis dates. Expected resources are measured at the stopping decision.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A <code>gsNBPower</code> list with <code>power</code>, <code>futility_probability</code>,
+<code>harm_probability</code>, <code>look_results</code>, expected resources, and <code>assumptions</code>.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">fixed &lt;- sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.35, dispersion = 0.5, power = 0.9,
+  accrual_rate = 10, accrual_duration = 12, trial_duration = 24
+)
+design &lt;- gsDesignNB::toInteger(gsNB(fixed))
+gsNBPower(design, lambda2 = 0.4)
+</code></pre>
+<pre><code>#&gt; Asymptotic NB group sequential power: 0.5322 
+#&gt;  look analysis_time  n_total information information_null information_fraction
+#&gt;     1      7.862545 152.0092    30.67174         30.84766            0.3455538
+#&gt;     2     12.875342 232.0000    60.78479         61.04326            0.6848132
+#&gt;     3     24.000000 232.0000    90.12950         90.34615            1.0154162
+#&gt;  expected_events exposure_ctrl exposure_exp upper_bound lower_bound harm_bound
+#&gt;         268.9153      3.931273     3.931273    3.010739  -0.1997029       -Inf
+#&gt;         717.7857      6.875342     6.875342    2.546086   0.9844167       -Inf
+#&gt;        1879.2000     18.000000    18.000000    1.998104   1.9981037       -Inf
+#&gt;  spending_time lower_spending_time efficacy_prob futility_prob harm_prob
+#&gt;      0.3333333           0.3333333     0.0379552    0.07556975         0
+#&gt;      0.6666667           0.6666667     0.1780405    0.16614932         0
+#&gt;      1.0000000           1.0000000     0.3162517    0.22603349         0
+#&gt;  cumulative_efficacy cumulative_futility continuation_prob   status target_met
+#&gt;            0.0379552          0.07556975         0.8864750 analyzed       TRUE
+#&gt;            0.2159957          0.24171907         0.5422852 analyzed       TRUE
+#&gt;            0.5322475          0.46775256         0.0000000 analyzed       TRUE
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

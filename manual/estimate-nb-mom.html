@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Method of Moments Estimation for Negative Binomial Parameters</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Method of Moments Estimation for Negative Binomial Parameters</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Estimates the event rate(s) and common dispersion parameter (k) for
+negative binomial count data using the method of moments.
+This is a robust alternative to Maximum Likelihood Estimation (MLE),
+especially when MLE fails to converge or produces boundary estimates.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">estimate_nb_mom(data, group = NULL)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>data</code></td>
+<td>
+<p>A data frame containing the data. Must include columns
+<code>events</code> (number of events) and <code>tte</code> (total exposure/follow-up time).</p>
+</td></tr>
+<tr><td><code>group</code></td>
+<td>
+<p>Optional character string specifying the grouping column name
+(e.g., &quot;treatment&quot;). If provided, rates are estimated separately for each
+group, while a common dispersion parameter is estimated across groups.
+If NULL (default), a single rate and dispersion are estimated (blinded case).</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>The method of moments estimator for the dispersion parameter <span>\(k\)</span> is derived
+by equating the theoretical variance to the observed second central moment,
+accounting for varying exposure times.
+</p>
+<p>For a given group with rate <span>\(\lambda\)</span>, the expected count for subject <span>\(i\)</span>
+is <span>\(\mu_i = \lambda t_i\)</span>. The variance is <span>\(V_i = \mu_i + k \mu_i^2\)</span>.
+The estimator is calculated as:
+</p>
+<p>$$\hat{k} = \max\left(0, \frac{\sum (y_i - \hat{\mu}_i)^2 - \sum y_i}{\sum \hat{\mu}_i^2}\right)$$</p>
+<p>where <span>\(y_i\)</span> is the number of events, <span>\(t_i\)</span> is the exposure time,
+and <span>\(\hat{\mu}_i = \hat{\lambda} t_i\)</span> is the estimated expected count.
+</p>
+<p>When multiple groups are present, the numerator and denominator are summed
+across all groups to estimate a common <span>\(k\)</span>.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list containing:
+</p>
+<table class="desc-table" role = "presentation">
+<tr><td><code>lambda</code></td>
+<td>
+<p>Estimated event rate(s). A single numeric value if <code>group</code> is NULL,
+or a named vector if <code>group</code> is provided.</p>
+</td></tr>
+<tr><td><code>dispersion</code></td>
+<td>
+<p>Estimated common dispersion parameter (k).</p>
+</td></tr>
+</table>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r"># Blinded estimation (single group)
+df &lt;- data.frame(events = c(1, 2, 0, 3), tte = c(1, 1.2, 0.5, 1.5))
+estimate_nb_mom(df)
+</code></pre>
+<pre><code>#&gt; $lambda
+#&gt; [1] 1.428571
+#&gt; 
+#&gt; $dispersion
+#&gt; [1] 0
+</code></pre>
+<pre><code class="language-r"># Unblinded estimation (two groups)
+df_group &lt;- df
+df_group$group &lt;- c(&quot;A&quot;, &quot;A&quot;, &quot;B&quot;, &quot;B&quot;)
+estimate_nb_mom(df_group, group = &quot;group&quot;)
+</code></pre>
+<pre><code>#&gt; $lambda
+#&gt;        A        B 
+#&gt; 1.363636 1.500000 
+#&gt; 
+#&gt; $dispersion
+#&gt; [1] 0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

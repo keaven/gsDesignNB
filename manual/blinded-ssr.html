@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Blinded sample size re-estimation for recurrent events</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Blinded sample size re-estimation for recurrent events</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:references">References</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Estimates the blinded dispersion and event rate from aggregated interim data
+and calculates the required sample size to maintain power, assuming the
+planned treatment effect holds. This function supports constant rates
+(Friede &amp; Schmidli 2010) and accommodates future extensions for time-varying
+rates (Schneider et al. 2013) by using the exposure-adjusted rate.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">blinded_ssr(
+  data,
+  ratio = 1,
+  lambda1_planning,
+  lambda2_planning,
+  rr0 = 1,
+  power = 0.8,
+  alpha = 0.025,
+  method = "friede",
+  accrual_rate,
+  accrual_duration,
+  trial_duration,
+  dropout_rate = 0,
+  max_followup = NULL,
+  event_gap = NULL,
+  analysis_time = NULL
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>data</code></td>
+<td>
+<p>A data frame containing the blinded interim data. Must include
+columns <code>events</code> (number of events) and <code>tte</code> (total exposure/follow-up time).
+This is typically the output of <code><a href="cut-data-by-date.html">cut_data_by_date()</a></code>.</p>
+</td></tr>
+<tr><td><code>ratio</code></td>
+<td>
+<p>Planned allocation ratio (experimental / control). Default is 1.</p>
+</td></tr>
+<tr><td><code>lambda1_planning</code></td>
+<td>
+<p>Planned event rate for the control group used in original calculation.</p>
+</td></tr>
+<tr><td><code>lambda2_planning</code></td>
+<td>
+<p>Planned event rate for the experimental group used in original calculation.</p>
+</td></tr>
+<tr><td><code>rr0</code></td>
+<td>
+<p>Rate ratio under the null hypothesis (lambda2/lambda1). Default is 1.</p>
+</td></tr>
+<tr><td><code>power</code></td>
+<td>
+<p>Target power (1 - beta). Default is 0.8.</p>
+</td></tr>
+<tr><td><code>alpha</code></td>
+<td>
+<p>One-sided significance level. Default is 0.025.</p>
+</td></tr>
+<tr><td><code>method</code></td>
+<td>
+<p>Method for sample size recalculation. Currently &quot;friede&quot; (Friede &amp; Schmidli 2010)
+is implemented, which uses the blinded nuisance parameter estimates.</p>
+</td></tr>
+<tr><td><code>accrual_rate</code></td>
+<td>
+<p>Vector of accrual rates (patients per unit time).</p>
+</td></tr>
+<tr><td><code>accrual_duration</code></td>
+<td>
+<p>Vector of durations for each accrual rate. Must be same length
+as <code>accrual_rate</code>.</p>
+</td></tr>
+<tr><td><code>trial_duration</code></td>
+<td>
+<p>Total planned duration of the trial.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>Dropout rate (hazard rate). Default is 0.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Maximum follow-up time for any patient. Default is NULL (infinite).</p>
+</td></tr>
+<tr><td><code>event_gap</code></td>
+<td>
+<p>Gap duration after each event during which no new events are counted.
+Default is NULL (no gap).</p>
+</td></tr>
+<tr><td><code>analysis_time</code></td>
+<td>
+<p>Interim calendar date, if known. Past enrollment is then
+adjusted to the observed subject count; future enrollment retains planned rates.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list containing:
+</p>
+<dl>
+<dt>n_total_blinded</dt><dd><p>Re-estimated total sample size using blinded estimates.</p>
+</dd>
+<dt>dispersion_blinded</dt><dd><p>Estimated dispersion parameter (k) from blinded data.</p>
+</dd>
+<dt>lambda_blinded</dt><dd><p>Estimated overall event rate from blinded data.</p>
+</dd>
+<dt>info_fraction</dt><dd><p>Estimated information fraction at interim (blinded information / target information).</p>
+</dd>
+<dt>blinded_info</dt><dd><p>Estimated statistical information from the blinded interim data.</p>
+</dd>
+<dt>target_info</dt><dd><p>Target statistical information required for the planned power.</p>
+</dd>
+<dt>info_projected</dt><dd><p>Projected final information at the supplied enrollment
+and final date, without sample-size adaptation.</p>
+</dd>
+<dt>fallback</dt><dd><p>Blinded nuisance-estimation method.</p>
+</dd>
+</dl>
+<h2 id="sec:references" class="unnumbered">References</h2>
+<p>Friede, T., &amp; Schmidli, H. (2010). Blinded sample size reestimation with
+count data: methods and applications in multiple sclerosis.
+<em>Statistics in Medicine</em>, 29(10), 1145&ndash;1156. <a href="https://doi.org/10.1002/sim.3861">doi:10.1002/sim.3861</a>
+</p>
+<p>Schneider, S., Schmidli, H., &amp; Friede, T. (2013). Blinded sample size
+re-estimation for recurrent event data with time trends.
+<em>Statistics in Medicine</em>, 32(30), 5448&ndash;5457. <a href="https://doi.org/10.1002/sim.5977">doi:10.1002/sim.5977</a>
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">interim &lt;- data.frame(events = c(1, 2, 1, 3), tte = c(0.8, 1.0, 1.2, 0.9))
+blinded_ssr(
+  interim,
+  ratio = 1,
+  lambda1_planning = 0.5,
+  lambda2_planning = 0.3,
+  power = 0.8,
+  alpha = 0.025,
+  accrual_rate = 10,
+  accrual_duration = 12,
+  trial_duration = 18
+)
+</code></pre>
+<pre><code>#&gt; $n_total_blinded
+#&gt; (Intercept) 
+#&gt;           6 
+#&gt; 
+#&gt; $dispersion_blinded
+#&gt; [1] 1.617394e-05
+#&gt; 
+#&gt; $lambda_blinded
+#&gt; (Intercept) 
+#&gt;    1.794874 
+#&gt; 
+#&gt; $lambda1_adjusted
+#&gt; (Intercept) 
+#&gt;    2.243592 
+#&gt; 
+#&gt; $lambda2_adjusted
+#&gt; (Intercept) 
+#&gt;    1.346155 
+#&gt; 
+#&gt; $info_fraction
+#&gt; [1] 0.05454259
+#&gt; 
+#&gt; $blinded_info
+#&gt; [1] 1.640582
+#&gt; 
+#&gt; $target_info
+#&gt; [1] 30.07893
+#&gt; 
+#&gt; $info_projected
+#&gt; (Intercept) 
+#&gt;    605.5557 
+#&gt; 
+#&gt; $fallback
+#&gt; [1] &quot;ml&quot;
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

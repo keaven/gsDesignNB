@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Group sequential negative binomial design with information-fraction timing</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Group sequential negative binomial design with information-fraction timing</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:references">References</a></li>
+<li><a href="#sec:see-also">See Also</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Creates a group sequential design from <code><a href="sample-size-nbinom.html">sample_size_nbinom()</a></code> using expected
+information fractions for interim analyses and a calendar-timed final analysis.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">gsNB(
+  x,
+  k = 3,
+  timing = 0,
+  test.type = 4,
+  alpha = 0.025,
+  beta = 0.1,
+  astar = 0.1,
+  delta = 0,
+  sfu = gsDesign::sfHSD,
+  sfupar = -4,
+  sfl = gsDesign::sfHSD,
+  sflpar = -2,
+  sfharm = gsDesign::sfLDPocock,
+  sfharmparam = -2,
+  testUpper = TRUE,
+  testLower = TRUE,
+  testHarm = TRUE,
+  tol = 1e-06,
+  r = 18,
+  usTime = NULL,
+  lsTime = NULL
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>x</code></td>
+<td>
+<p>An object of class <code>sample_size_nbinom_result</code> from
+<code><a href="sample-size-nbinom.html">sample_size_nbinom()</a></code>.</p>
+</td></tr>
+<tr><td><code>k</code></td>
+<td>
+<p>Number of analyses (interim + final). Default is 3.</p>
+</td></tr>
+<tr><td><code>timing</code></td>
+<td>
+<p>Information fractions, specified as in <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code>.
+Supply <code>k - 1</code> interim fractions, or <code>k</code> fractions ending in <code>1</code>.
+The default, <code>0</code>, uses equally spaced information fractions. Calendar times
+are solved using expected information from <code><a href="sample-size-nbinom.html">sample_size_nbinom()</a></code>, with the
+final analysis fixed at <code>x$inputs$trial_duration</code>.</p>
+</td></tr>
+<tr><td><code>test.type</code></td>
+<td>
+<p>Test type as in <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code>:
+</p>
+<dl>
+<dt>1</dt><dd><p>One-sided</p>
+</dd>
+<dt>2</dt><dd><p>Two-sided symmetric</p>
+</dd>
+<dt>3</dt><dd><p>Two-sided, asymmetric, binding futility bound, beta-spending</p>
+</dd>
+<dt>4</dt><dd><p>Two-sided, asymmetric, non-binding futility bound, beta-spending</p>
+</dd>
+<dt>5</dt><dd><p>Two-sided, asymmetric, binding futility bound, lower spending</p>
+</dd>
+<dt>6</dt><dd><p>Two-sided, asymmetric, non-binding futility bound, lower spending</p>
+</dd>
+<dt>7</dt><dd><p>Two-sided, asymmetric, binding futility and binding harm bounds</p>
+</dd>
+<dt>8</dt><dd><p>Two-sided, asymmetric, non-binding futility and non-binding harm bounds</p>
+</dd>
+</dl>
+<p>Default is 4.</p>
+</td></tr>
+<tr><td><code>alpha</code></td>
+<td>
+<p>Type I error (one-sided). Default is 0.025.</p>
+</td></tr>
+<tr><td><code>beta</code></td>
+<td>
+<p>Type II error (1 - power). Default is 0.1.</p>
+</td></tr>
+<tr><td><code>astar</code></td>
+<td>
+<p>For test.type 5 or 6, total null spending for the lower
+bound. For test.type 7 or 8, total null spending for the harm bound.
+Default is 0.1, matching <code>gsDesign</code> 4.0.0. Specify <code>astar = 1 - alpha</code> to
+reproduce the earlier test.type 5 or 6 default, where the lower and upper
+bounds meet at the final analysis. <code>astar = 0</code> is deprecated in
+<code>gsDesign</code> 4.0.0 and triggers a warning from <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code>.
+Ignored for test.type 1 to 4.</p>
+</td></tr>
+<tr><td><code>delta</code></td>
+<td>
+<p>Standardized effect size. Default is 0 (computed from design).</p>
+</td></tr>
+<tr><td><code>sfu</code></td>
+<td>
+<p>Spending function for upper bound. Default is <code>gsDesign::sfHSD</code>.</p>
+</td></tr>
+<tr><td><code>sfupar</code></td>
+<td>
+<p>Parameter for upper spending function. Default is -4.</p>
+</td></tr>
+<tr><td><code>sfl</code></td>
+<td>
+<p>Spending function for lower bound. Default is <code>gsDesign::sfHSD</code>.</p>
+</td></tr>
+<tr><td><code>sflpar</code></td>
+<td>
+<p>Parameter for lower spending function. Default is -2.</p>
+</td></tr>
+<tr><td><code>sfharm</code></td>
+<td>
+<p>Spending function for the harm bound (test.type 7 or 8).
+Default is <code>gsDesign::sfLDPocock</code>, matching <code>gsDesign</code> 4.0.0.</p>
+</td></tr>
+<tr><td><code>sfharmparam</code></td>
+<td>
+<p>Parameter for the harm spending function. Default is -2
+(not used by <code>sfLDPocock</code>).</p>
+</td></tr>
+<tr><td><code>testUpper</code></td>
+<td>
+<p>Logical scalar or vector of length <code>k</code> specifying which
+analyses include an upper (efficacy) bound. <code>TRUE</code> (default) means all
+analyses. Where <code>FALSE</code>, the bound is inactive and displayed as <code>NA</code>.
+Must be <code>TRUE</code> at the final analysis.</p>
+</td></tr>
+<tr><td><code>testLower</code></td>
+<td>
+<p>Logical scalar or vector of length <code>k</code> specifying which
+analyses include a lower (futility) bound. <code>TRUE</code> (default) means all
+analyses. Where <code>FALSE</code>, the bound is inactive and displayed as <code>NA</code>.
+Ignored for test.type 1.</p>
+</td></tr>
+<tr><td><code>testHarm</code></td>
+<td>
+<p>Logical scalar or vector of length <code>k</code> specifying which
+analyses include a harm bound (test.type 7 or 8 only). <code>TRUE</code> (default)
+means all analyses. Where <code>FALSE</code>, the bound is inactive and displayed
+as <code>NA</code>.</p>
+</td></tr>
+<tr><td><code>tol</code></td>
+<td>
+<p>Tolerance for convergence. Default is 1e-06.</p>
+</td></tr>
+<tr><td><code>r</code></td>
+<td>
+<p>Integer controlling grid size for numerical integration.
+Default is 18.</p>
+</td></tr>
+<tr><td><code>usTime</code></td>
+<td>
+<p>Spending time for upper bound (optional).</p>
+</td></tr>
+<tr><td><code>lsTime</code></td>
+<td>
+<p>Spending time for lower bound (optional).</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>Information-fraction timing is based on planned, not observed, information.
+Interim calendar times solve <span>\(I(t) / I(T) = \mathrm{timing}\)</span>, where
+<span>\(T\)</span> is the fixed design's trial duration. The calculation retains its
+piecewise accrual pattern, dropout, dispersion, follow-up caps, and event
+gaps. Multiplying all accrual rates by the same constant changes information
+and sample size but not these calendar times. Spending and the required
+information inflation are determined by <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code>, including
+<code>usTime</code> and <code>lsTime</code> when supplied.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>An object of class <code>gsNB</code> which inherits from <code>gsDesign</code>
+and <code>sample_size_nbinom_result</code>.
+While the final sample size would be planned total enrollment, interim analysis
+sample sizes are the expected number enrolled at the supplied or solved
+calendar times.
+Output value contains all elements from
+<code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code> plus:
+</p>
+<dl>
+<dt>nb_design</dt><dd><p>The original <code>sample_size_nbinom_result</code> object</p>
+</dd>
+<dt>n1</dt><dd><p>A vector with sample size per analysis for group 1</p>
+</dd>
+<dt>n2</dt><dd><p>A vector with sample size per analysis for group 2</p>
+</dd>
+<dt>n_total</dt><dd><p>A vector with total sample size per analysis</p>
+</dd>
+<dt>events</dt><dd><p>A vector with expected total events per analysis</p>
+</dd>
+<dt>events1</dt><dd><p>A vector with expected events per analysis for group 1</p>
+</dd>
+<dt>events2</dt><dd><p>A vector with expected events per analysis for group 2</p>
+</dd>
+<dt>exposure</dt><dd><p>A vector with expected average calendar exposure per analysis</p>
+</dd>
+<dt>exposure_at_risk1</dt><dd><p>A vector with expected at-risk exposure per analysis for group 1</p>
+</dd>
+<dt>exposure_at_risk2</dt><dd><p>A vector with expected at-risk exposure per analysis for group 2</p>
+</dd>
+<dt>variance</dt><dd><p>A vector with variance of log rate ratio per analysis</p>
+</dd>
+<dt>T</dt><dd><p>Supplied or solved calendar time at each analysis</p>
+</dd>
+<dt>testUpper</dt><dd><p>Logical vector indicating which analyses have an efficacy bound</p>
+</dd>
+<dt>testLower</dt><dd><p>Logical vector indicating which analyses have a futility bound</p>
+</dd>
+<dt>testHarm</dt><dd><p>Logical vector indicating which analyses have a harm bound
+(test.type 7 or 8 only)</p>
+</dd>
+</dl>
+<p>Note that <code>n.I</code> in the returned object represents the statistical information
+at each analysis.
+</p>
+<h2 id="sec:references" class="unnumbered">References</h2>
+<p>Jennison, C. and Turnbull, B.W. (2000),
+<em>Group Sequential Methods with Applications to Clinical Trials</em>.
+Boca Raton: Chapman and Hall.
+</p>
+<h2 id="sec:see-also" class="unnumbered">See Also</h2>
+<p><code><a href="gsnbcalendar.html">gsNBCalendar()</a></code> for explicitly specified calendar analysis times.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">nb_ss &lt;- sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+  accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+)
+gs_info &lt;- gsNB(nb_ss, k = 3, timing = c(0.5, 0.75))
+gs_info$T
+</code></pre>
+<pre><code>#&gt; [1] 15.51551 19.70681 24.00000
+</code></pre>
+<pre><code class="language-r">gs_info$timing
+</code></pre>
+<pre><code>#&gt; [1] 0.50 0.75 1.00
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>News</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<meta name="function-index" content="function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="articles.html">Articles</a>
+<a href="manual.html">Manual</a>
+<a href="news.html">News</a>
+<a href="playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>News</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul class="numbered">
+<li><a href="#sec:gsdesignnb-1-0-0">gsDesignNB 1.0.0</a></li>
+<li><a href="#sec:gsdesignnb-0-4-0">gsDesignNB 0.4.0</a>
+<ul>
+<li><a href="#sec:gsdesign-compatibility">gsDesign compatibility</a></li>
+<li><a href="#sec:dependencies">Dependencies</a></li>
+</ul>
+</li>
+<li><a href="#sec:gsdesignnb-0-3-2">gsDesignNB 0.3.2</a>
+<ul>
+<li><a href="#sec:score-test-sizing-and-inference-guidance">Score-test sizing and inference guidance</a></li>
+<li><a href="#sec:group-sequential-simulation-vignette">Group sequential simulation vignette</a></li>
+<li><a href="#sec:missing-data-and-imputation-documentation">Missing data and imputation documentation</a></li>
+<li><a href="#sec:manuscript">Manuscript</a></li>
+</ul>
+</li>
+<li><a href="#sec:gsdesignnb-0-3-1">gsDesignNB 0.3.1</a>
+<ul>
+<li><a href="#sec:robust-nb-fallback-method-of-moments-replaces-poisson-under-genuine-overdispersion">Robust NB fallback: method-of-moments replaces Poisson under genuine overdispersion</a></li>
+</ul>
+</li>
+<li><a href="#sec:gsdesignnb-0-3-0">gsDesignNB 0.3.0</a>
+<ul>
+<li><a href="#sec:sample-size-methodology-deep-dive-14">Sample size methodology deep dive (#14)</a></li>
+<li><a href="#sec:jensen-s-inequality-correction-for-event-gaps"><span class="section-number">0.1</span> Jensen’s inequality correction for event gaps</a></li>
+<li><a href="#sec:documentation-improvements"><span class="section-number">0.2</span> Documentation improvements</a></li>
+<li><a href="#sec:other"><span class="section-number">0.3</span> Other</a></li>
+</ul>
+</li>
+<li><a href="#sec:gsdesignnb-0-2-6">gsDesignNB 0.2.6</a></li>
+<li><a href="#sec:gsdesignnb-0-2-5">gsDesignNB 0.2.5</a></li>
+<li><a href="#sec:gsdesignnb-0-2-4">gsDesignNB 0.2.4</a></li>
+<li><a href="#sec:gsdesignnb-0-2-3">gsDesignNB 0.2.3</a></li>
+<li><a href="#sec:gsdesignnb-0-2-2">gsDesignNB 0.2.2</a>
+<ul>
+<li><a href="#sec:sample-size-and-power">Sample size and power</a></li>
+<li><a href="#sec:group-sequential-designs">Group sequential designs</a></li>
+<li><a href="#sec:simulation">Simulation</a></li>
+<li><a href="#sec:interim-data-handling">Interim data handling</a></li>
+<li><a href="#sec:statistical-inference">Statistical inference</a></li>
+<li><a href="#sec:blinded-sample-size-re-estimation">Blinded sample size re-estimation</a></li>
+<li><a href="#sec:re-exports-from-gsdesign">Re-exports from gsDesign</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+<h2 id="sec:gsdesignnb-1-0-0" class="unnumbered">gsDesignNB 1.0.0</h2>
+<ul>
+<li>Now requires gsDesign &gt;= 4.0.0, and aligned <code>gsNB()</code> and <code>gsNBCalendar()</code> defaults with it: <code>astar</code> now defaults to 0.1 (previously 0, which selected <code>1 - alpha</code> for <code>test.type = 5</code> or <code>6</code>; use <code>astar = 1 - alpha</code> to reproduce earlier designs) and <code>sfharm</code> now defaults to <code>gsDesign::sfLDPocock</code>, so the defaults do not trigger the gsDesign 4.0.0 <code>astar = 0</code> deprecation warning (<a href="https://github.com/keaven/gsDesignNB/issues/59">#59</a>).</li>
+<li>Fixed <code>toInteger()</code> for <code>gsNB</code> designs to store whole-number sample sizes exactly; floating-point error could leave the final sample size slightly off an integer, making simulations that enroll that many participants fail (<a href="https://github.com/keaven/gsDesignNB/issues/61">#61</a>).</li>
+<li>Added <code>gsNBPower()</code> for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (<a href="https://github.com/keaven/gsDesignNB/issues/40">#40</a>).</li>
+<li>Fixed <code>blinded_ssr()</code> to pass <code>event_gap</code> consistently to blinded nuisance estimation; gap-dependent sample-size re-estimates can change, while projected final information is returned without resizing enrollment (<a href="https://github.com/keaven/gsDesignNB/issues/40">#40</a>).</li>
+<li>Added <code>gsNB()</code> with <code>gsDesign</code> information-fraction timing semantics, solving interim dates from expected information while keeping the final at the fixed design’s calendar duration; <code>gsNBCalendar()</code> retains explicit calendar timing, and <code>sim_gs_nbinom()</code> can use either design’s dates directly and reports planned and achieved information fractions (<a href="https://github.com/keaven/gsDesignNB/issues/55">#55</a>).</li>
+<li>Added <code>dropout_rate_from_followup()</code> for calibrating exponential dropout under a common follow-up cap, added a published PASS sample-size regression benchmark, and corrected the Wald method number in the function documentation (<a href="https://github.com/keaven/gsDesignNB/issues/58">#58</a>).</li>
+<li>Added a “Dropout assumptions” vignette comparing common-exposure, calibrated-dropout, annual-dropout, and inflation-factor conventions, with matching paper and slide content (<a href="https://github.com/keaven/gsDesignNB/issues/58">#58</a>).</li>
+<li>Harm-bound arguments (<code>sfharm</code>, <code>sfharmparam</code>, <code>testUpper</code>, <code>testLower</code>, <code>testHarm</code>) are now passed to <code>gsDesign::gsDesign()</code> unconditionally (<a href="https://github.com/keaven/gsDesignNB/issues/53">#53</a>).</li>
+<li>Switched the test suite from testthat to testit, removing the testthat dependency (<a href="https://github.com/keaven/gsDesignNB/issues/53">#53</a>).</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-4-0" class="unnumbered">gsDesignNB 0.4.0</h2>
+<h3 id="sec:gsdesign-compatibility" class="unnumbered">gsDesign compatibility</h3>
+<ul>
+<li>Updated selective bound tests and documentation to support both the finite absent bound values in gsDesign &lt;= 3.11.0 and the infinite values in the upcoming release (<a href="https://github.com/keaven/gsDesignNB/issues/47">#47</a>).</li>
+<li>Added regression test coverage for <code>update_gsNB()</code> summaries with skipped and zero-spending harm bounds in binding and non-binding designs (<a href="https://github.com/keaven/gsDesignNB/issues/47">#47</a>).</li>
+</ul>
+<h3 id="sec:dependencies" class="unnumbered">Dependencies</h3>
+<ul>
+<li>Removed the exported <code>preview_pkgdown_site()</code> (a maintainer-only helper) and the <code>httpuv</code> suggestion; use <code>xfun::serve_dir(&quot;docs&quot;)</code> to preview the site.</li>
+<li>Replaced the <code>gt</code> dependency with the lightweight <code>lt</code> package for vignette tables, reducing install weight (<a href="https://github.com/keaven/gsDesignNB/issues/48">#48</a>).</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-3-2" class="unnumbered">gsDesignNB 0.3.2</h2>
+<h3 id="sec:score-test-sizing-and-inference-guidance" class="unnumbered">Score-test sizing and inference guidance</h3>
+<ul>
+<li>Expanded the paper, sample-size vignette, and score-vs-Wald simulation vignette with recommendations for when the Zhu-Lakkis / Friede-Schmidli / Mutze Wald sample-size formula is appropriate and when to use score-test sizing with separate null and alternative variance factors.</li>
+<li>Added an <code>ai-skills</code> vignette demonstrating how the agent skills under <code>.agents/skills/</code> can guide package-native score-test and simulation workflows without replacing statistical review.</li>
+<li>Added a published sample-size examples vignette showing how the package-specific AI skill translates literature and protocol descriptions into transparent <code>sample_size_nbinom()</code> calls, including dropout, event-gap, non-inferiority, and group sequential parameterization checks.</li>
+<li>Refined score-test recommendations to distinguish the final analysis test from the sample-size formula: Wald/Zhu-Lakkis sizing remains a useful practical baseline and may provide a power margin when paired with the score test in fixed-design superiority settings, while SSR designs should verify any starting-size margin inside the planned adaptation rule.</li>
+<li>Added a targeted SSR starting-size sensitivity cache comparing Wald- and score-sized starting designs under the score final test in a low-event stress setting. Both starts preserved near-nominal score-test Type I error, and the larger Wald-sized start did not produce a clear SSR power advantage.</li>
+<li>Documented the cached score-vs-Wald simulation results: the Wald test was mildly anti-conservative in several finite-sample scenarios, while the score test preserved Type I error more conservatively and should be paired with simulation-based power checks.</li>
+<li>Corrected the reported <code>variance_null</code> field from <code>sample_size_nbinom()</code> so it is on the same final-analysis scale as <code>variance</code>; the score sample-size calculation itself was already using the null variance factor correctly.</li>
+</ul>
+<h3 id="sec:group-sequential-simulation-vignette" class="unnumbered">Group sequential simulation vignette</h3>
+<ul>
+<li>Corrected the group sequential simulation vignette and cached results so that simulations use the rounded final group sequential sample size, monthly dropout hazard, and helper functions for boundary checking and summary.</li>
+<li><code>toInteger.gsNB()</code> now preserves calendar-time enrollment quantities at interim analyses and recomputes expected events, exposures, and information after rounding the final sample size.</li>
+<li><code>toInteger.gsNB()</code> now preserves the shape of piecewise accrual schedules when rescaling calendar-time designs after final sample-size rounding.</li>
+<li><code>gsNBCalendar()</code>, <code>update_gsNB()</code>, and simulation boundary checks now support harm-bound group sequential designs available in <code>gsDesign</code> 3.10.0 (<code>test.type = 7</code> or <code>8</code>, <code>sfharm</code>, <code>sfharmparam</code>, and <code>testHarm</code>).</li>
+<li><code>summarize_gs_sim()</code> now reports optional sample-size and exposure summaries when available and uses finite trimmed means for information estimates.</li>
+<li>Updated SSR simulation reporting in the manuscript and SSR simulation article to use the production score-test cache: 3,600 replicates per power scenario, 20,000 per RR = 1 main-grid scenario, 1,000 per RR &gt; 1 scenario, and 20,000 per dispersion/test-statistic cell for the non-binding Type I tables.</li>
+<li>Replaced the CRAN-bundled SSR trial-level simulation cache with compact precomputed summaries for tables and figures, while leaving full raw simulation caches available for local development or external archival.</li>
+<li>Converted the score-vs-Wald simulation article from interactive widget output to static vignette tables and figures backed by compact precomputed summaries, reducing the CRAN package size while leaving the full simulation cache available outside the CRAN build.</li>
+<li>Updated the SSR simulation study to compare Wald and score tests at the same nominal one-sided alpha of 0.025, and aligned the SSR power simulations with the score final-analysis recommendation.</li>
+<li>Added a checkpointed production generator for the SSR score-test cache so the long-running power and Type I simulations can be resumed from saved chunks.</li>
+<li>Updated the blinded-information diagnostics article to distinguish historical raw ML pathologies from the current MoM fallback behavior.</li>
+</ul>
+<h3 id="sec:missing-data-and-imputation-documentation" class="unnumbered">Missing data and imputation documentation</h3>
+<ul>
+<li>Added documentation clarifying that the primary recurrent-event analysis is an observed-exposure negative binomial likelihood analysis. Under ignorable censoring / MAR assumptions, partially followed subjects contribute their observed events and exposure, and multiple imputation is not required simply because follow-up is censored.</li>
+<li>Expanded MNAR sensitivity-analysis guidance for recurrent-event endpoints, including the need to preserve censoring reason and planned remaining follow-up before post-dropout outcomes can be imputed.</li>
+<li>Added Keene, Roger, Hartley, and Kenward (2014) as the recurrent-event controlled-imputation reference for de facto / reference-based sensitivity analyses, and aligned the manuscript, slides, and simulation vignette around that framing.</li>
+<li>Updated the paper and slide materials to cite package articles as executable supplementary material for the fuller simulation grids and reporting.</li>
+</ul>
+<h3 id="sec:manuscript" class="unnumbered">Manuscript</h3>
+<ul>
+<li>Converted the paper to the Quarto Journal of Statistical Software template, added a semi-real recurrent-event group sequential design example with tables and a figure, added formal R package citations, and simplified the Jensen correction grid table so the formula-heavy entries no longer break the PDF.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-3-1" class="unnumbered">gsDesignNB 0.3.1</h2>
+<h3 id="sec:robust-nb-fallback-method-of-moments-replaces-poisson-under-genuine-overdispersion" class="unnumbered">Robust NB fallback: method-of-moments replaces Poisson under genuine overdispersion</h3>
+<ul>
+<li><code>mutze_test()</code>, <code>calculate_blinded_info()</code>, and <code>unblinded_ssr()</code> now fall back to method-of-moments (MoM) estimation via <code>estimate_nb_mom()</code> when the maximum likelihood negative binomial fit does not converge or returns an extreme-overdispersion shape estimate. Previously, the Poisson fallback was used in both “near-Poisson” and “extreme-overdispersion” regimes; the latter is anti-conservative because the Poisson variance underestimates the true NB variance under genuine overdispersion. The MoM fallback computes the Wald standard error from the observed Fisher information formula \(\mathcal{I} = 1/(1/W_1 + 1/W_2)\) with \(W_g = \sum_i \mu_{g,i}/(1 + \hat{k}\mu_{g,i})\), preserving the NB variance structure without requiring ML convergence.</li>
+<li><code>mutze_test()</code> gains a <code>mom_threshold</code> argument (default <code>20</code>, corresponding to \(\hat{k} &gt; 20\)) that controls when the MoM branch is triggered. The existing <code>poisson_threshold</code> default is reduced from <code>1000</code> to <code>50</code> (\(\hat{k} &lt; 0.02\)) since NB and Poisson Wald standard errors are numerically indistinguishable at that point.</li>
+<li>All three functions now return an additional <code>fallback</code> element in their output (<code>&quot;ml&quot;</code>, <code>&quot;mom&quot;</code>, or <code>&quot;poisson&quot;</code>) so that downstream simulation engines can record which estimator was used at each interim.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-3-0" class="unnumbered">gsDesignNB 0.3.0</h2>
+<h3 id="sec:sample-size-methodology-deep-dive-14" class="unnumbered">Sample size methodology deep dive (<a href="https://github.com/keaven/gsDesignNB/issues/14">#14</a>)</h3>
+<h3 id="sec:jensen-s-inequality-correction-for-event-gaps"><span class="section-number">0.1</span> Jensen’s inequality correction for event gaps</h3>
+<ul>
+<li>Applied a second-order Taylor correction to the effective rate formula when both dispersion (\(k &gt; 0\)) and event gap (\(g &gt; 0\)) are present. The naive formula \(\lambda/(1+\lambda g)\) overestimates the population-level effective rate due to Jensen’s inequality (subject-level frailty makes \(f(x)=x/(1+xg)\) concave). The corrected formula is \(\lambda_{\text{eff}} \approx \frac{\lambda}{1+\lambda g}(1 - k\lambda g/(1+\lambda g)^2)\).</li>
+<li>Correction applied in both <code>sample_size_nbinom()</code> and <code>compute_info_at_time()</code>.</li>
+<li>Simulation study across multiple scenarios (10,000 replicates each) confirms the corrected design maintains nominal or conservative power, while the naive formula increasingly underpowers as \(k\) and \(g\) grow.</li>
+</ul>
+<h3 id="sec:documentation-improvements"><span class="section-number">0.2</span> Documentation improvements</h3>
+<ul>
+<li>Restructured the <code>sample-size-nbinom</code> vignette with a consistent notation table and comparison of Zhu-Lakkis, Friede-Schmidli, and Mutze et al. methods.</li>
+<li>Expanded average exposure derivation covering no-dropout, exponential dropout, max follow-up truncation, the \(Q\) variance inflation factor, and event gaps.</li>
+<li>Added a statistical information section covering per-subject Fisher information, total information, blinded vs unblinded estimation (ML and MoM), and the connection to sample size.</li>
+<li>Added simulation verification of average exposure in the vignette.</li>
+<li>Improved roxygen2 documentation for <code>sample_size_nbinom()</code>, <code>calculate_blinded_info()</code>, and <code>compute_info_at_time()</code> with <code>@details</code> sections, consistent notation, and cross-references.</li>
+<li>Updated <code>verification-simulation</code> vignette with a scenario sweep table and a discussion of why the correction is preferred despite partial cancellation with model-based SE bias.</li>
+</ul>
+<h3 id="sec:other"><span class="section-number">0.3</span> Other</h3>
+<ul>
+<li>Added DOIs to bibliography entries; added Schneider et al. (2013) reference.</li>
+<li>Switched pkgdown math rendering from MathJax (CDN) to KaTeX (bundled).</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-2-6" class="unnumbered">gsDesignNB 0.2.6</h2>
+<ul>
+<li>First CRAN release.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-2-5" class="unnumbered">gsDesignNB 0.2.5</h2>
+<ul>
+<li>Added <code>rr0</code> parameter to <code>sample_size_nbinom()</code> and <code>blinded_ssr()</code> to support non-inferiority and super-superiority testing.</li>
+<li>Changed default <code>event_gap</code> to 0 in <code>nb_sim()</code>.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-2-4" class="unnumbered">gsDesignNB 0.2.4</h2>
+<ul>
+<li>Fix <code>cut_date_for_completers()</code> to support <code>nb_sim_seasonal()</code> output (no <code>tte</code> column).</li>
+<li>Correct <code>calculate_blinded_info()</code> blinded information calculation to use subject-level exposure.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-2-3" class="unnumbered">gsDesignNB 0.2.3</h2>
+<ul>
+<li>Fix <code>toInteger.gsNB()</code> to avoid unintended power changes by correctly recomputing information with <code>max_followup</code>, preserving <code>delta1</code>, and improving ratio-aware integer rounding.</li>
+<li>Vignette updates and documentation fixes.</li>
+</ul>
+<h2 id="sec:gsdesignnb-0-2-2" class="unnumbered">gsDesignNB 0.2.2</h2>
+<h3 id="sec:sample-size-and-power" class="unnumbered">Sample size and power</h3>
+<ul>
+<li><code>sample_size_nbinom()</code> computes sample size or power for fixed designs with two treatment groups. Supports piecewise accrual, exponential dropout, maximum follow-up, and event gaps. Implements the Zhu and Lakkis (2014) and Friede and Schmidli (2010) methods.</li>
+</ul>
+<h3 id="sec:group-sequential-designs" class="unnumbered">Group sequential designs</h3>
+<ul>
+<li><code>gsNBCalendar()</code> creates group sequential designs for negative binomial outcomes, optionally attaching calendar-time analysis schedules (via <code>analysis_times</code>) compatible with gsDesign. Inherits from both <code>gsDesign</code> and <code>sample_size_nbinom_result</code> classes.</li>
+<li><code>compute_info_at_time()</code> computes statistical information for the log rate ratio at a given analysis time, accounting for staggered enrollment.</li>
+<li><code>toInteger()</code> rounds sample sizes in a group sequential design to integers while respecting the randomization ratio.</li>
+</ul>
+<h3 id="sec:simulation" class="unnumbered">Simulation</h3>
+<ul>
+<li><code>nb_sim()</code> simulates recurrent events for trials with piecewise constant enrollment, exponential failure rates, and piecewise exponential dropout. Supports negative binomial overdispersion via gamma frailty and event gaps.</li>
+<li><code>nb_sim_seasonal()</code> simulates recurrent events where event rates vary by season (Spring, Summer, Fall, Winter).</li>
+<li>Group sequential simulation helpers: <code>sim_gs_nbinom()</code> runs repeated simulations with flexible cut rules via <code>get_cut_date()</code>, <code>check_gs_bound()</code> updates spending bounds based on observed information, and <code>summarize_gs_sim()</code> summarizes operating characteristics across analyses.</li>
+</ul>
+<h3 id="sec:interim-data-handling" class="unnumbered">Interim data handling</h3>
+<ul>
+<li><code>cut_data_by_date()</code> censors follow-up at a specified calendar time and aggregates events per subject, adjusting for event gaps.</li>
+<li><code>get_analysis_date()</code> finds the calendar time at which a target event count is reached.</li>
+<li><code>cut_completers()</code> subsets data to subjects randomized by a specified date.</li>
+<li><code>cut_date_for_completers()</code> finds the calendar time at which a target number of subjects have completed their follow-up.</li>
+</ul>
+<h3 id="sec:statistical-inference" class="unnumbered">Statistical inference</h3>
+<ul>
+<li><code>mutze_test()</code> fits a negative binomial (or Poisson) log-rate model and performs a Wald test for the treatment effect, following Mütze et al. (2019).</li>
+</ul>
+<h3 id="sec:blinded-sample-size-re-estimation" class="unnumbered">Blinded sample size re-estimation</h3>
+<ul>
+<li><code>blinded_ssr()</code> estimates blinded dispersion and event rate from interim data and re-calculates sample size to maintain power, following Friede and Schmidli (2010).</li>
+<li><code>calculate_blinded_info()</code> estimates blinded statistical information for the log rate ratio from aggregated interim data.</li>
+</ul>
+<h3 id="sec:re-exports-from-gsdesign" class="unnumbered">Re-exports from gsDesign</h3>
+<ul>
+<li>Re-exports <code>gsDesign()</code>, <code>gsBoundSummary()</code>, and common spending functions (<code>sfHSD()</code>, <code>sfLDOF()</code>, <code>sfLDPocock()</code>, and more) for convenience.</li>
+</ul>
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

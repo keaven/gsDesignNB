@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Help pages</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="theme.css">
+<meta name="function-index" content="function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="articles.html">Articles</a>
+<a href="manual.html">Manual</a>
+<a href="news.html">News</a>
+<a href="playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Help pages</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul class="numbered">
+<li><a href="#sec:sample-size-calculation"><span class="section-number main-number">1</span> Sample size calculation</a></li>
+<li><a href="#sec:simulation"><span class="section-number main-number">2</span> Simulation</a></li>
+<li><a href="#sec:analysis"><span class="section-number main-number">3</span> Analysis</a></li>
+<li><a href="#sec:group-sequential-design"><span class="section-number main-number">4</span> Group sequential design</a></li>
+<li><a href="#sec:multiple-imputation"><span class="section-number main-number">5</span> Multiple imputation</a></li>
+<li><a href="#sec:interactive-prototype"><span class="section-number main-number">6</span> Interactive prototype</a></li>
+<li><a href="#sec:gsdesign-re-exports"><span class="section-number main-number">7</span> gsDesign re-exports</a></li>
+</ul>
+</nav>
+<style type="text/css">
+h2 {
+  text-align: center;
+  margin-top: 2em;
+}
+</style>
+<h2 id="sec:sample-size-calculation"><span class="section-number main-number">1</span> Sample size calculation</h2>
+<p>Plan fixed negative binomial designs for recurrent-event outcomes, with Wald or score-test sizing.</p>
+<ul>
+<li><a href="manual/dropout-rate-from-followup.html"><code>dropout_rate_from_followup()</code></a>: Convert average follow-up to a constant dropout hazard</li>
+<li><a href="manual/print-sample-size-nbinom-result.html"><code>print.sample_size_nbinom_result()</code></a>: Print method for sample_size_nbinom_result objects</li>
+<li><a href="manual/print-sample-size-nbinom-summary.html"><code>print.sample_size_nbinom_summary()</code></a>: Print method for sample_size_nbinom_summary objects</li>
+<li><a href="manual/sample-size-nbinom.html"><code>sample_size_nbinom()</code></a>: Sample size calculation for negative binomial outcomes</li>
+<li><a href="manual/summary-sample-size-nbinom-result.html"><code>summary.sample_size_nbinom_result()</code></a>: Summary for sample_size_nbinom_result objects</li>
+</ul>
+<h2 id="sec:simulation"><span class="section-number main-number">2</span> Simulation</h2>
+<p>Simulate recurrent-event data, seasonal intensity patterns, and NB monitoring or SSR scenarios.</p>
+<ul>
+<li><a href="manual/check-gs-bound.html"><code>check_gs_bound()</code></a>: Check group sequential bounds</li>
+<li><a href="manual/nb-sim.html"><code>nb_sim()</code></a>: Simulate recurrent events with fixed follow-up</li>
+<li><a href="manual/nb-sim-seasonal.html"><code>nb_sim_seasonal()</code></a>: Simulate recurrent events with seasonal rates</li>
+<li><a href="manual/sim-gs-nbinom.html"><code>sim_gs_nbinom()</code></a>: Simulate group sequential clinical trial for negative binomial outcomes</li>
+<li><a href="manual/sim-ssr-nbinom.html"><code>sim_ssr_nbinom()</code></a>: Simulate adaptive group sequential trials with sample size re-estimation</li>
+<li><a href="manual/summarize-gs-sim.html"><code>summarize_gs_sim()</code></a>: Summarize group sequential simulation results</li>
+<li><a href="manual/summarize-ssr-sim.html"><code>summarize_ssr_sim()</code></a>: Summarize adaptive SSR simulation results</li>
+</ul>
+<h2 id="sec:analysis"><span class="section-number main-number">3</span> Analysis</h2>
+<p>Analyze interim negative binomial data with Wald or score tests and estimate information for monitoring or SSR.</p>
+<ul>
+<li><a href="manual/blinded-ssr.html"><code>blinded_ssr()</code></a>: Blinded sample size re-estimation for recurrent events</li>
+<li><a href="manual/calculate-blinded-info.html"><code>calculate_blinded_info()</code></a>: Calculate blinded statistical information</li>
+<li><a href="manual/compute-info-at-time.html"><code>compute_info_at_time()</code></a>: Compute statistical information at analysis time</li>
+<li><a href="manual/cut-completers.html"><code>cut_completers()</code></a>: Cut data for completers analysis</li>
+<li><a href="manual/cut-data-by-date.html"><code>cut_data_by_date()</code>, <code>cut_data_by_date.default()</code>, <code>cut_data_by_date.nb_sim_data()</code>, <code>cut_data_by_date.nb_sim_seasonal()</code></a>: Cut simulated trial data at a calendar date</li>
+<li><a href="manual/cut-date-for-completers.html"><code>cut_date_for_completers()</code></a>: Find calendar date for target completer count</li>
+<li><a href="manual/estimate-nb-mom.html"><code>estimate_nb_mom()</code></a>: Method of Moments Estimation for Negative Binomial Parameters</li>
+<li><a href="manual/get-analysis-date.html"><code>get_analysis_date()</code></a>: Find calendar date for target event count</li>
+<li><a href="manual/get-cut-date.html"><code>get_cut_date()</code></a>: Determine analysis date based on criteria</li>
+<li><a href="manual/mutze-test.html"><code>mutze_test()</code>, <code>print.mutze_test()</code></a>: Wald or score test for treatment effect using negative binomial model</li>
+<li><a href="manual/unblinded-ssr.html"><code>unblinded_ssr()</code></a>: Unblinded sample size re-estimation for recurrent events</li>
+</ul>
+<h2 id="sec:group-sequential-design"><span class="section-number main-number">4</span> Group sequential design</h2>
+<p>Extend negative binomial designs to group sequential monitoring via gsDesign boundaries.</p>
+<ul>
+<li><a href="manual/gsnb.html"><code>gsNB()</code></a>: Group sequential negative binomial design with information-fraction timing</li>
+<li><a href="manual/gsnbcalendar.html"><code>gsNBCalendar()</code></a>: Group sequential design for negative binomial outcomes</li>
+<li><a href="manual/gsnbpower.html"><code>gsNBPower()</code>, <code>print.gsNBPower()</code></a>: Asymptotic power for a negative binomial group sequential design</li>
+<li><a href="manual/print-gsnbsummary.html"><code>print.gsNBsummary()</code></a>: Print method for gsNBsummary objects</li>
+<li><a href="manual/summary-gsnb.html"><code>summary.gsNB()</code></a>: Summary for gsNB objects</li>
+<li><a href="manual/tointeger.html"><code>toInteger()</code>, <code>toInteger.gsDesign()</code>, <code>toInteger.gsNB()</code></a>: Convert group sequential design to integer sample sizes</li>
+<li><a href="manual/update-gsnb.html"><code>update_gsNB()</code></a>: Update group sequential bounds with observed information</li>
+</ul>
+<h2 id="sec:multiple-imputation"><span class="section-number main-number">5</span> Multiple imputation</h2>
+<p>Impute missing longitudinal negative binomial counts under MAR, reference-based MNAR, and composite ICE strategies.</p>
+<ul>
+<li><a href="manual/fit-nb-glmm.html"><code>fit_nb_glmm()</code></a>: Fit a negative binomial GLMM for count imputation</li>
+<li><a href="manual/impute-nb.html"><code>impute_nb()</code></a>: Multiple imputation for longitudinal negative binomial counts</li>
+<li><a href="manual/impute-nb-composite.html"><code>impute_nb_composite()</code></a>: Apply the composite ICE strategy: replace post-ICE outcomes with baseline</li>
+<li><a href="manual/impute-nb-mar.html"><code>impute_nb_mar()</code></a>: Impute missing counts under Missing at Random (MAR)</li>
+<li><a href="manual/impute-nb-mnar-ref.html"><code>impute_nb_mnar_ref()</code></a>: Impute missing counts under a reference-based MNAR assumption</li>
+</ul>
+<h2 id="sec:interactive-prototype"><span class="section-number main-number">6</span> Interactive prototype</h2>
+<p>Launch the optional Shiny explorer for adaptive negative binomial SSR scenarios.</p>
+<ul>
+<li><a href="manual/run-ssr-shiny.html"><code>run_ssr_shiny()</code></a>: Launch the SSR Shiny prototype</li>
+</ul>
+<h2 id="sec:gsdesign-re-exports"><span class="section-number main-number">7</span> gsDesign re-exports</h2>
+<p>Spending functions and utilities re-exported from the gsDesign package for convenience.</p>
+<ul>
+<li><a href="manual/reexports.html"><code>reexports</code>, <code>gsDesign</code>, <code>sfBetaDist</code>, <code>sfCauchy</code>, <code>sfExponential</code>, <code>sfExtremeValue</code>, <code>sfExtremeValue2</code>, <code>sfGapped</code>, <code>sfHSD</code>, <code>sfLDOF</code>, <code>sfLDPocock</code>, <code>sfLinear</code>, <code>sfLogistic</code>, <code>sfNormal</code>, <code>sfPoints</code>, <code>sfPower</code>, <code>sfStep</code>, <code>sfTDist</code>, <code>sfTrimmed</code>, <code>sfTruncated</code>, <code>sfXG1</code>, <code>sfXG2</code>, <code>sfXG3</code>, <code>gsBoundSummary</code></a>: Objects exported from other packages</li>
+</ul>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

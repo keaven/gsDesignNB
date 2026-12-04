@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Sample size calculation for negative binomial outcomes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Sample size calculation for negative binomial outcomes</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:references">References</a></li>
+<li><a href="#sec:see-also">See Also</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Computes the sample size (or power) for comparing two treatment groups
+assuming negative binomial distributed event counts. When
+<code>test_type = "wald"</code> (default), the formula uses a single variance
+evaluated under the alternative, corresponding to Method 2 of
+Zhu &amp; Lakkis (2014) and the formulas of Friede &amp; Schmidli (2010)
+and Mutze et al. (2019). When <code>test_type = "score"</code>, separate null
+and alternative variances are used (Farrington &amp; Manning style),
+aligning the calculation with the null-variance scale of the score test.
+In practice, the final test statistic affects Type I error more than the
+small difference between Wald and score sizing, so score-test designs should
+be checked by simulation for both Type I error and power.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">sample_size_nbinom(
+  lambda1,
+  lambda2,
+  dispersion,
+  power = NULL,
+  alpha = 0.025,
+  sided = 1,
+  ratio = 1,
+  rr0 = 1,
+  accrual_rate,
+  accrual_duration,
+  trial_duration,
+  dropout_rate = 0,
+  max_followup = NULL,
+  test_type = c("wald", "score"),
+  event_gap = NULL
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>lambda1</code></td>
+<td>
+<p>Event rate for group 1 (control), in events per unit time.</p>
+</td></tr>
+<tr><td><code>lambda2</code></td>
+<td>
+<p>Event rate for group 2 (treatment), in events per unit time.</p>
+</td></tr>
+<tr><td><code>dispersion</code></td>
+<td>
+<p>Dispersion parameter <span>\(k\)</span> such that
+<span>\(\mathrm{Var}(Y) = \mu + k\mu^2\)</span>.
+Equivalent to <code>1/size</code> in <code><a href="https://rdrr.io/cran/stats/man/rnbinom.html">stats::rnbinom()</a></code>. Can be a scalar (common
+dispersion) or a vector of length 2 (group-specific: control, treatment).</p>
+</td></tr>
+<tr><td><code>power</code></td>
+<td>
+<p>Target power (<span>\(1 - \beta\)</span>). If <code>NULL</code>, power is computed
+for the given accrual rates (no sample size scaling). Default is 0.9.</p>
+</td></tr>
+<tr><td><code>alpha</code></td>
+<td>
+<p>Significance level. Default is 0.025.</p>
+</td></tr>
+<tr><td><code>sided</code></td>
+<td>
+<p>Number of sides for the test: 1 (one-sided) or 2 (two-sided).
+Default is 1.</p>
+</td></tr>
+<tr><td><code>ratio</code></td>
+<td>
+<p>Allocation ratio <span>\(r = n_2/n_1\)</span>. Default is 1 (equal
+allocation).</p>
+</td></tr>
+<tr><td><code>rr0</code></td>
+<td>
+<p>Rate ratio under the null hypothesis
+(<span>\(\lambda_2 / \lambda_1\)</span>). Default is 1 (superiority).
+For non-inferiority, use a value &gt; 1 (e.g., 1.1).
+For super-superiority, use a value &lt; 1 (e.g., 0.8).</p>
+</td></tr>
+<tr><td><code>accrual_rate</code></td>
+<td>
+<p>Vector of accrual rates (patients per unit time) for
+each recruitment segment.</p>
+</td></tr>
+<tr><td><code>accrual_duration</code></td>
+<td>
+<p>Vector of durations for each accrual segment.
+Must be the same length as <code>accrual_rate</code>.</p>
+</td></tr>
+<tr><td><code>trial_duration</code></td>
+<td>
+<p>Total planned duration of the trial. If
+<code>trial_duration</code> is less than the sum of <code>accrual_duration</code>, accrual
+is truncated at <code>trial_duration</code>.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>Dropout hazard rate. Can be:
+</p>
+<ul>
+<li><p> A scalar (common constant rate for both groups). Default is 0.
+</p>
+</li>
+<li><p> A vector of length 2 (group-specific constant rates: control,
+treatment).
+</p>
+</li>
+<li><p> A data frame with columns <code>rate</code> and <code>duration</code> (and optionally
+<code>treatment</code>) defining piecewise constant dropout hazards. When a
+<code>treatment</code> column is present, use 1 for control and 2 for treatment.
+Without a <code>treatment</code> column, the same piecewise schedule applies to
+both groups. The last <code>duration</code> may be <code>Inf</code> to extend the final rate
+indefinitely.
+</p>
+</li></ul>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Maximum follow-up time for any patient. Default is
+<code>NULL</code> (infinite). Can be a vector of length 2 for group-specific caps.</p>
+</td></tr>
+<tr><td><code>test_type</code></td>
+<td>
+<p>Type of test for which to size the study:
+<code>"wald"</code> (default) uses a single variance under the alternative;
+<code>"score"</code> uses separate null and alternative variances
+(<span>\(z_\alpha \sqrt{V_0} + z_\beta \sqrt{V_1}\)</span>).</p>
+</td></tr>
+<tr><td><code>event_gap</code></td>
+<td>
+<p>Gap duration after each event during which no new events
+are counted (e.g., a recovery period). Default is <code>NULL</code> (no gap).
+When specified, the effective rate is reduced to
+<span>\(\lambda_{\mathrm{eff}} = \lambda / (1 + \lambda \cdot \mathrm{gap})\)</span>.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<h4 id="sec:sample-size-formula">Sample size formula</h4>
+<p><strong>Wald test</strong> (<code>test_type = "wald"</code>):
+</p>
+<p>$$n_1 = \frac{(z_{\alpha/s} + z_\beta)^2 V_1}{(\theta - \theta_0)^2}$$</p>
+<p><strong>Score test</strong> (<code>test_type = "score"</code>):
+</p>
+<p>$$n_1 = \frac{(z_{\alpha/s} \sqrt{V_0} + z_\beta \sqrt{V_1})^2}{(\theta - \theta_0)^2}$$</p>
+<p>where <span>\(\theta = \log(\lambda_2/\lambda_1)\)</span>,
+<span>\(\theta_0 = \log(\mathrm{rr}_0)\)</span>, and:
+</p>
+<p>$$V_1 = \left(\frac{1}{\mu_1} + k_1\right) + \frac{1}{r}\left(\frac{1}{\mu_2} + k_2\right)$$</p>
+<p>is the variance under <span>\(H_1\)</span>. Under <span>\(H_0\)</span> (pooled rate
+<span>\(\lambda_0 = (\lambda_1 + r \lambda_2 \mathrm{rr}_0) / (1 + r)\)</span>):
+</p>
+<p>$$V_0 = \left(\frac{1}{\mu_0} + k_0\right)\left(1 + \frac{1}{r}\right)$$</p>
+<p>with <span>\(\mu_g = \lambda_g \bar{t}_g\)</span> the expected event count and
+<span>\(\bar{t}_g\)</span> the average exposure for group <span>\(g\)</span>.
+</p>
+<p>In superiority settings, the traditional Wald/Zhu-Lakkis sample size may be
+slightly larger than score sizing and can provide a useful power margin when
+the final analysis uses the score test. Compare both sizing rules and verify
+the chosen design with simulation when finite-sample calibration matters.
+</p>
+<h4 id="sec:average-exposure">Average exposure</h4>
+<p>The average exposure <span>\(\bar{t}_g\)</span> accounts for piecewise accrual,
+piecewise exponential dropout, and maximum follow-up truncation. With
+piecewise constant dropout hazards <span>\(\delta_1, \delta_2, \ldots\)</span>
+over successive intervals, the survival function is
+<span>\(S(t) = \exp(-\sum_j \delta_j \ell_j)\)</span> where <span>\(\ell_j\)</span> is the
+time spent in interval <span>\(j\)</span>. The expected exposure for a patient with
+potential follow-up <span>\(u\)</span> is <span>\(m(u) = \int_0^u S(t)\,dt\)</span>, computed
+as a sum of exponential integrals over each piece. For a single constant
+rate <span>\(\delta &gt; 0\)</span> this simplifies to
+<span>\(m(u) = (1 - e^{-\delta u})/\delta\)</span>.
+The overall average is a weighted mean across accrual segments.
+See <code><a href="dropout-rate-from-followup.html">dropout_rate_from_followup()</a></code> to calibrate a constant dropout hazard
+from a known average follow-up under a common potential follow-up cap.
+</p>
+<h4 id="sec:variance-inflation">Variance inflation</h4>
+<p>When follow-up times are variable, the dispersion is inflated by a factor
+<span>\(Q_g = \mathrm{E}[t_g^2] / (\mathrm{E}[t_g])^2 \ge 1\)</span> (Zhu &amp; Lakkis,
+2014) to account for the non-linear dependence of the NB variance on
+exposure.
+</p>
+<h4 id="sec:event-gap-correction-jensen-s-inequality">Event gap correction (Jensen's inequality)</h4>
+<p>When <code>event_gap</code> &gt; 0, the naive effective rate
+<span>\(\lambda / (1 + \lambda g)\)</span> overestimates the true population-level
+effective rate because of subject-level heterogeneity (frailty).
+In the Gamma-Poisson mixture, each subject's rate
+<span>\(\Lambda_i \sim \mathrm{Gamma}(1/k, k\lambda)\)</span> is random.
+Since <span>\(f(x) = x/(1+xg)\)</span> is concave, Jensen's inequality gives
+<span>\(\mathrm{E}[f(\Lambda)] &lt; f(\mathrm{E}[\Lambda])\)</span>.
+</p>
+<p>A second-order Taylor correction is applied:
+</p>
+<p>$$\lambda_{\mathrm{eff}} \approx \frac{\lambda}{1+\lambda g}
+  \left(1 - \frac{k \lambda g}{(1+\lambda g)^2}\right)$$</p>
+<p>This uses <span>\(f''(\lambda) = -2g/(1+\lambda g)^3\)</span> and
+<span>\(\mathrm{Var}(\Lambda) = k\lambda^2\)</span>.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>An object of class <code>sample_size_nbinom_result</code>, which is a list
+containing:
+</p>
+<dl>
+<dt>inputs</dt><dd><p>Named list of the original function arguments.</p>
+</dd>
+<dt>n1</dt><dd><p>Sample size for group 1 (control).</p>
+</dd>
+<dt>n2</dt><dd><p>Sample size for group 2 (treatment).</p>
+</dd>
+<dt>n_total</dt><dd><p>Total sample size (<span>\(n_1 + n_2\)</span>).</p>
+</dd>
+<dt>alpha</dt><dd><p>Significance level used.</p>
+</dd>
+<dt>sided</dt><dd><p>One-sided or two-sided test.</p>
+</dd>
+<dt>power</dt><dd><p>Power of the test.</p>
+</dd>
+<dt>exposure</dt><dd><p>Average calendar exposure <span>\(\bar{t}_g\)</span> (vector of
+length 2 for control and treatment).</p>
+</dd>
+<dt>exposure_at_risk_n1</dt><dd><p>Average at-risk exposure for group 1
+(adjusted for event gap).</p>
+</dd>
+<dt>exposure_at_risk_n2</dt><dd><p>Average at-risk exposure for group 2
+(adjusted for event gap).</p>
+</dd>
+<dt>events_n1</dt><dd><p>Expected number of events in group 1.</p>
+</dd>
+<dt>events_n2</dt><dd><p>Expected number of events in group 2.</p>
+</dd>
+<dt>total_events</dt><dd><p>Total expected number of events.</p>
+</dd>
+<dt>variance</dt><dd><p>Variance of the log rate ratio
+<span>\(\mathrm{Var}(\hat\theta)\)</span>.</p>
+</dd>
+<dt>variance_null</dt><dd><p>Null variance of the log rate ratio used for
+score-test sizing, on the same final-analysis scale as <code>variance</code>.</p>
+</dd>
+<dt>accrual_rate</dt><dd><p>Accrual rate(s) used (possibly scaled to achieve
+target power).</p>
+</dd>
+<dt>accrual_duration</dt><dd><p>Accrual duration(s) used.</p>
+</dd>
+</dl>
+<h2 id="sec:references" class="unnumbered">References</h2>
+<p>Zhu, H., &amp; Lakkis, H. (2014).
+Sample size calculation for comparing two negative binomial rates.
+<em>Statistics in Medicine</em>,
+33(3), 376&ndash;387. <a href="https://doi.org/10.1002/sim.5947">doi:10.1002/sim.5947</a>
+</p>
+<p>Friede, T., &amp; Schmidli, H. (2010).
+Blinded sample size reestimation with negative binomial counts in
+superiority and non-inferiority trials.
+<em>Methods of Information in Medicine</em>,
+49(06), 618&ndash;624. <a href="https://doi.org/10.3414/ME09-02-0060">doi:10.3414/ME09-02-0060</a>
+</p>
+<p>Mutze, T., Glimm, E., Schmidli, H., &amp; Friede, T. (2019).
+Group sequential designs for negative binomial outcomes.
+<em>Statistical Methods in Medical Research</em>,
+28(8), 2326&ndash;2347. <a href="https://doi.org/10.1177/0962280218773115">doi:10.1177/0962280218773115</a>
+</p>
+<h2 id="sec:see-also" class="unnumbered">See Also</h2>
+<p><code><a href="compute-info-at-time.html">compute_info_at_time()</a></code> for computing statistical information at a given
+analysis time; <code><a href="blinded-ssr.html">blinded_ssr()</a></code> for blinded sample size reestimation;
+<code><a href="gsnbcalendar.html">gsNBCalendar()</a></code> for group sequential designs;
+<code>vignette("sample-size-nbinom", package = "gsDesignNB")</code> for detailed
+methodology.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r"># Basic sample size calculation
+x &lt;- sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.8,
+  accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+)
+class(x)
+</code></pre>
+<pre><code>#&gt; [1] &quot;sample_size_nbinom_result&quot; &quot;list&quot;                     
+</code></pre>
+<pre><code class="language-r">summary(x)
+</code></pre>
+<pre><code>#&gt; Fixed sample size design for negative binomial outcome, total sample size 38
+#&gt; (n1=19, n2=19), 80 percent power, 2.5 percent (1-sided) Type I error. Control
+#&gt; rate 0.5000, treatment rate 0.3000, risk ratio 0.6000, dispersion 0.1000.
+#&gt; Accrual duration 20.0, trial duration 24.0, average exposure 14.00. Expected
+#&gt; events 212.8. Randomization ratio 1:1.
+</code></pre>
+<pre><code class="language-r"># With piecewise accrual
+x2 &lt;- sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.8,
+  accrual_rate = c(5, 10), accrual_duration = c(3, 3),
+  trial_duration = 12
+)
+summary(x2)
+</code></pre>
+<pre><code>#&gt; Fixed sample size design for negative binomial outcome, total sample size 52
+#&gt; (n1=26, n2=26), 80 percent power, 2.5 percent (1-sided) Type I error. Control
+#&gt; rate 0.5000, treatment rate 0.3000, risk ratio 0.6000, dispersion 0.1000.
+#&gt; Accrual duration 6.0, trial duration 12.0, average exposure 8.50. Expected
+#&gt; events 176.8. Randomization ratio 1:1.
+</code></pre>
+<pre><code class="language-r"># Compute power for a fixed design (power = NULL)
+sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = NULL,
+  accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+)
+</code></pre>
+<pre><code>#&gt; Sample size for negative binomial outcome
+#&gt; ==========================================
+#&gt; 
+#&gt; Sample size:     n1 = 100, n2 = 100, total = 200
+#&gt; Expected events: 1120.0 (n1: 700.0, n2: 420.0)
+#&gt; Power: 100%, Alpha: 0.025 (1-sided)
+#&gt; Rates: control = 0.5000, treatment = 0.3000 (RR = 0.6000)
+#&gt; Dispersion: 0.1000, Avg exposure (calendar): 14.00
+#&gt; Accrual: 20.0, Trial duration: 24.0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

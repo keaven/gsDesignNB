@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Wald or score test for treatment effect using negative binomial model</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Wald or score test for treatment effect using negative binomial model</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:methods-by-generic">Methods (by generic)</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Fits a negative binomial (or Poisson) log-rate model to the aggregated
+subject-level data produced by <code><a href="cut-data-by-date.html">cut_data_by_date()</a></code>. With
+<code>test_type = "wald"</code> (default), the method matches the
+Wald test described by Mutze et al. (2019). With <code>test_type = "score"</code>,
+the function fits only the null (no treatment effect) model and computes
+the score statistic, which evaluates all quantities under <span>\(H_0\)</span> and
+avoids the finite-sample anti-conservatism of the Wald test.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">mutze_test(
+  data,
+  method = c("nb", "poisson"),
+  test_type = c("wald", "score"),
+  conf_level = 0.95,
+  sided = 1,
+  poisson_threshold = 50,
+  mom_threshold = 20
+)
+
+## S3 method for class 'mutze_test'
+print(x, ...)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>data</code></td>
+<td>
+<p>A data frame with at least the columns <code>treatment</code>, <code>events</code>, and
+<code>tte</code> (follow-up time). Typically output from <code><a href="cut-data-by-date.html">cut_data_by_date()</a></code>.</p>
+</td></tr>
+<tr><td><code>method</code></td>
+<td>
+<p>Type of model to fit: &quot;nb&quot; (default) uses a negative binomial
+GLM via <code><a href="https://rdrr.io/cran/MASS/man/glm.nb.html">MASS::glm.nb()</a></code>, &quot;poisson&quot; fits a Poisson GLM.</p>
+</td></tr>
+<tr><td><code>test_type</code></td>
+<td>
+<p>Type of test statistic: <code>"wald"</code> (default) or <code>"score"</code>.
+The Wald test estimates the treatment effect under the alternative and
+divides by its standard error. The score test fits only the null model
+and evaluates the derivative of the log-likelihood at <span>\(\theta = 0\)</span>,
+avoiding estimation under the alternative. The score test typically has
+better finite-sample Type I error control and is faster because it only
+fits a one-parameter null model.</p>
+</td></tr>
+<tr><td><code>conf_level</code></td>
+<td>
+<p>Confidence level for the rate ratio interval. Default 0.95.</p>
+</td></tr>
+<tr><td><code>sided</code></td>
+<td>
+<p>Number of sides for the test: 1 (default) or 2.</p>
+</td></tr>
+<tr><td><code>poisson_threshold</code></td>
+<td>
+<p>Upper threshold (in units of <code>fit$theta</code>, the
+<code>MASS::glm.nb()</code> shape parameter <span>\(\theta_{\text{NB}} = 1/k\)</span>) above
+which the data are treated as essentially Poisson. Default is 50,
+corresponding to <span>\(\hat{k} &lt; 0.02\)</span>.</p>
+</td></tr>
+<tr><td><code>mom_threshold</code></td>
+<td>
+<p>Lower threshold on <code>fit$theta</code> below which the NB ML
+fit is considered unreliable (extreme overdispersion). Default is 20,
+corresponding to <span>\(\hat{k} &gt; 20\)</span>.</p>
+</td></tr>
+<tr><td><code>x</code></td>
+<td>
+<p>An object of class <code>mutze_test</code>.</p>
+</td></tr>
+<tr><td><code>...</code></td>
+<td>
+<p>Additional arguments (currently ignored).</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>When the maximum likelihood negative binomial fit
+is unreliable, the test automatically switches to one of two statistically
+sensible fallbacks: a Poisson test when the data are essentially
+Poisson, or a method-of-moments (MoM) variance estimate plugged into the
+same negative binomial information formula when the data are extremely
+overdispersed or the ML fit fails to converge.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>An object of class <code>mutze_test</code> containing:
+</p>
+<ul>
+<li> <p><code>method</code>: A string indicating the test method used.
+</p>
+</li>
+<li> <p><code>estimate</code>: log rate ratio (experimental vs control). For
+<code>test_type = "score"</code>, this is a plug-in estimate.
+</p>
+</li>
+<li> <p><code>se</code>: standard error for the log rate ratio.
+</p>
+</li>
+<li> <p><code>z</code>: test statistic (Wald or score).
+</p>
+</li>
+<li> <p><code>p_value</code>: one-sided or two-sided p-value.
+</p>
+</li>
+<li> <p><code>rate_ratio</code>: estimated rate ratio and its confidence interval.
+</p>
+</li>
+<li> <p><code>dispersion</code>: estimated dispersion on the <span>\(\theta = 1/k\)</span> scale.
+</p>
+</li>
+<li> <p><code>group_summary</code>: observed subjects/events/exposure per treatment.
+</p>
+</li>
+<li> <p><code>fallback</code>: character label (<code>"ml"</code>, <code>"poisson"</code>, or <code>"mom"</code>).
+</p>
+</li>
+<li> <p><code>test_type</code>: character label (<code>"wald"</code> or <code>"score"</code>).
+</p>
+</li></ul>
+<p>Invisibly returns the input object.
+</p>
+<h2 id="sec:methods-by-generic" class="unnumbered">Methods (by generic)</h2>
+<ul>
+<li> <p><code>print(mutze_test)</code>: Print method for <code>mutze_test</code> objects.
+</p>
+</li></ul>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">enroll_rate &lt;- data.frame(rate = 20 / (5 / 12), duration = 5 / 12)
+fail_rate &lt;- data.frame(treatment = c(&quot;Control&quot;, &quot;Experimental&quot;), rate = c(0.5, 0.3))
+dropout_rate &lt;- data.frame(
+  treatment = c(&quot;Control&quot;, &quot;Experimental&quot;),
+  rate = c(0.1, 0.05), duration = c(100, 100)
+)
+sim &lt;- nb_sim(enroll_rate, fail_rate, dropout_rate, max_followup = 2, n = 40)
+cut &lt;- cut_data_by_date(sim, cut_date = 1.5)
+mutze_test(cut)
+</code></pre>
+<pre><code>#&gt; Mutze Test Results
+#&gt; ==================
+#&gt; 
+#&gt; Method:     Poisson Wald (fallback, near-Poisson ML) 
+#&gt; Estimate:   -0.1709
+#&gt; SE:         0.5175
+#&gt; Z:          -0.3302
+#&gt; p-value:    0.3706
+#&gt; Rate Ratio: 0.8429
+#&gt; CI (95%):  [0.3057, 2.3245]
+#&gt; Dispersion: Inf
+#&gt; 
+#&gt; Group Summary:
+#&gt;     treatment subjects events exposure
+#&gt;  Experimental       20      7 21.78820
+#&gt;       Control       20      8 20.98945
+</code></pre>
+<pre><code class="language-r">mutze_test(cut, test_type = &quot;score&quot;)
+</code></pre>
+<pre><code>#&gt; Mutze Test Results
+#&gt; ==================
+#&gt; 
+#&gt; Method:     Poisson score (fallback, near-Poisson ML) 
+#&gt; Estimate:   -0.1709
+#&gt; SE:         0.5165
+#&gt; Z:          -0.3306
+#&gt; p-value:    0.3705
+#&gt; Rate Ratio: 0.8429
+#&gt; CI (95%):  [0.3063, 2.3197]
+#&gt; Dispersion: Inf
+#&gt; 
+#&gt; Group Summary:
+#&gt;     treatment subjects events exposure
+#&gt;  Experimental       20      7 21.78820
+#&gt;       Control       20      8 20.98945
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

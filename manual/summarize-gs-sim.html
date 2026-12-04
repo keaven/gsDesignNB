@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Summarize group sequential simulation results</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Summarize group sequential simulation results</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Provides a summary of the operating characteristics of the group sequential design
+based on simulation results.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">summarize_gs_sim(x, info_trim = 0.01)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>x</code></td>
+<td>
+<p>A data frame returned by <code><a href="check-gs-bound.html">check_gs_bound()</a></code> (or <code><a href="sim-gs-nbinom.html">sim_gs_nbinom()</a></code> if
+bounds are manually checked). Must contain columns <code>cross_upper</code>, <code>cross_lower</code>.</p>
+</td></tr>
+<tr><td><code>info_trim</code></td>
+<td>
+<p>Proportion of observations trimmed from each tail when
+summarizing information estimates. Defaults to <code>0.01</code> to reduce sensitivity
+to occasional unstable fitted information estimates in small interim data
+sets.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list containing:
+</p>
+<dl>
+<dt>n_sim</dt><dd><p>Number of simulations</p>
+</dd>
+<dt>power</dt><dd><p>Overall power (probability of crossing upper bound)</p>
+</dd>
+<dt>futility</dt><dd><p>Overall futility rate (probability of crossing lower bound and not upper)</p>
+</dd>
+<dt>analysis_summary</dt><dd><p>Data frame with per-analysis statistics (sample
+size, events, information, crossings, and optional exposure columns when
+present in <code>x</code>).</p>
+</dd>
+</dl>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">design &lt;- gsDesign::gsDesign(k = 2, n.fix = 80, test.type = 2, timing = c(0.5, 1))
+sim_df &lt;- data.frame(
+  sim = c(1, 1, 2, 2),
+  analysis = c(1, 2, 1, 2),
+  z_stat = c(2.4, NA, -0.5, 1.9),
+  blinded_info = c(40, 80, 40, 80),
+  unblinded_info = c(40, 80, 40, 80),
+  n_enrolled = c(30, 60, 30, 60),
+  events_total = c(12, 25, 10, 22)
+)
+bounds_checked &lt;- check_gs_bound(sim_df, design)
+summarize_gs_sim(bounds_checked)
+</code></pre>
+<pre><code>#&gt; $n_sim
+#&gt; [1] 2
+#&gt; 
+#&gt; $power
+#&gt; [1] 0
+#&gt; 
+#&gt; $futility
+#&gt; [1] 0
+#&gt; 
+#&gt; $analysis_summary
+#&gt;   analysis n_enrolled events info_blinded info_unblinded n_cross_upper
+#&gt; 1        1         30   11.0           40             40             0
+#&gt; 2        2         60   23.5           80             80             0
+#&gt;   n_cross_lower prob_cross_upper prob_cross_lower cum_prob_upper
+#&gt; 1             0                0                0              0
+#&gt; 2             0                0                0              0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

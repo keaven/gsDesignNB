@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Simulate adaptive group sequential trials with sample size re-estimation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Simulate adaptive group sequential trials with sample size re-estimation</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Simulates recurrent-event group sequential trials with information-based
+interim analyses and optional sample size re-estimation (SSR). Interim timing
+follows the blinded-information targeting used in the SSR study vignette:
+<code><a href="get-cut-date.html">get_cut_date()</a></code> searches for the earliest cut date where the blinded
+information reaches the planned information fraction, with an unblinded
+fallback if the blinded fit is unavailable.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">sim_ssr_nbinom(
+  n_sims,
+  enroll_rate,
+  fail_rate,
+  dropout_rate = NULL,
+  max_followup,
+  design,
+  n_max = NULL,
+  strategies = c("No adaptation", "Blinded SSR", "Unblinded SSR"),
+  adapt_analysis = NULL,
+  min_if_futility = 0,
+  max_enrollment_frac_for_adapt = 1,
+  min_months_to_close_for_adapt = 0,
+  analysis_lag_months = 0,
+  event_gap = NULL,
+  bound_info = c("unblinded_ml", "blinded_ml", "unblinded_mom", "blinded_mom"),
+  first_min_time = 1,
+  min_analysis_gap = 0.5,
+  ignore_futility = FALSE,
+  metadata = NULL,
+  test_type = c("wald", "score"),
+  seed = TRUE
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>n_sims</code></td>
+<td>
+<p>Number of simulated trials.</p>
+</td></tr>
+<tr><td><code>enroll_rate</code></td>
+<td>
+<p>Enrollment-rate data frame passed to <code><a href="nb-sim.html">nb_sim()</a></code>.</p>
+</td></tr>
+<tr><td><code>fail_rate</code></td>
+<td>
+<p>Failure-rate data frame passed to <code><a href="nb-sim.html">nb_sim()</a></code>. This defines
+the data-generating truth.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>Optional dropout-rate data frame passed to <code><a href="nb-sim.html">nb_sim()</a></code>.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Maximum follow-up per patient in the simulated trial.</p>
+</td></tr>
+<tr><td><code>design</code></td>
+<td>
+<p>A planning object of class <code>gsNB</code>, typically returned by
+<code><a href="gsnbcalendar.html">gsNBCalendar()</a></code> (optionally after <code><a href="tointeger.html">toInteger()</a></code>).</p>
+</td></tr>
+<tr><td><code>n_max</code></td>
+<td>
+<p>Maximum total enrollment allowed after SSR. Defaults to 150% of
+the planned final enrollment, rounded up and constrained to be at least the
+planned sample size.</p>
+</td></tr>
+<tr><td><code>strategies</code></td>
+<td>
+<p>Character vector of strategies to simulate. Must be chosen
+from <code>"No adaptation"</code>, <code>"Blinded SSR"</code>, and <code>"Unblinded SSR"</code>.</p>
+</td></tr>
+<tr><td><code>adapt_analysis</code></td>
+<td>
+<p>Interim analysis index where SSR may be applied.
+Defaults to the last interim analysis (<code>design$k - 1</code>).</p>
+</td></tr>
+<tr><td><code>min_if_futility</code></td>
+<td>
+<p>Minimum observed information fraction required before
+allowing a futility stop. Default is <code>0</code>.</p>
+</td></tr>
+<tr><td><code>max_enrollment_frac_for_adapt</code></td>
+<td>
+<p>Maximum fraction of the planned
+enrollment already accrued at the adaptation cut for SSR to be allowed.
+Default is <code>1</code>.</p>
+</td></tr>
+<tr><td><code>min_months_to_close_for_adapt</code></td>
+<td>
+<p>Minimum predicted months remaining to
+planned enrollment close required to allow SSR. Default is <code>0</code>.</p>
+</td></tr>
+<tr><td><code>analysis_lag_months</code></td>
+<td>
+<p>Additional months of enrollment counted after a
+futility stop to approximate operational lag. Default is <code>0</code>.</p>
+</td></tr>
+<tr><td><code>event_gap</code></td>
+<td>
+<p>Optional event-gap duration. If <code>NULL</code>, inherits
+<code>design$nb_design$inputs$event_gap</code> when available; otherwise defaults to
+<code>0</code>.</p>
+</td></tr>
+<tr><td><code>bound_info</code></td>
+<td>
+<p>Information measure used for efficacy/futility bounds.
+Choices are <code>"unblinded_ml"</code> (default), <code>"blinded_ml"</code>,
+<code>"unblinded_mom"</code>, and <code>"blinded_mom"</code>.</p>
+</td></tr>
+<tr><td><code>first_min_time</code></td>
+<td>
+<p>Minimum calendar time allowed for the first
+information-based interim search. Default is <code>1</code>.</p>
+</td></tr>
+<tr><td><code>min_analysis_gap</code></td>
+<td>
+<p>Minimum gap between successive information-based
+interim searches. Default is <code>0.5</code>.</p>
+</td></tr>
+<tr><td><code>ignore_futility</code></td>
+<td>
+<p>Logical. If <code>TRUE</code>, lower-bound crossings do not stop
+the trial.</p>
+</td></tr>
+<tr><td><code>metadata</code></td>
+<td>
+<p>Optional named list or one-row data frame of scenario labels
+to repeat across the returned rows.</p>
+</td></tr>
+<tr><td><code>test_type</code></td>
+<td>
+<p>Type of test statistic passed to <code><a href="mutze-test.html">mutze_test()</a></code>:
+<code>"wald"</code> (default) or <code>"score"</code>. See <code><a href="mutze-test.html">mutze_test()</a></code> for details.</p>
+</td></tr>
+<tr><td><code>seed</code></td>
+<td>
+<p>Random-seed control passed to <code>future.apply::future_lapply()</code>.
+Follows the same conventions as <code><a href="sim-gs-nbinom.html">sim_gs_nbinom()</a></code>.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>The function compares one or more strategies:
+</p>
+<dl>
+<dt>&quot;No adaptation&quot;</dt><dd><p>The trial keeps the planned sample size.</p>
+</dd>
+<dt>&quot;Blinded SSR&quot;</dt><dd><p>A blinded nuisance-parameter update is applied at
+<code>adapt_analysis</code> using <code><a href="blinded-ssr.html">blinded_ssr()</a></code>.</p>
+</dd>
+<dt>&quot;Unblinded SSR&quot;</dt><dd><p>An unblinded nuisance-parameter update is applied at
+<code>adapt_analysis</code> using <code><a href="unblinded-ssr.html">unblinded_ssr()</a></code>.</p>
+</dd>
+</dl>
+<p>The returned <code>trial_results</code> include stage-specific columns such as
+<code>z_ia1</code>, <code>if_ia1</code>, <code>ia1_time</code>, <code>participants_with_events_ia1</code>,
+<code>events_observed_ia1</code>, and analogous columns for later analyses. For the
+actual stopping stage, <code>participants_with_events_stop</code> and
+<code>events_observed_stop</code> summarize the observed burden carried into the final
+decision for each simulated trial.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>An object of class <code>sim_ssr_nbinom</code> with components:
+</p>
+<dl>
+<dt>trial_results</dt><dd><p>One row per simulation and strategy, containing
+trial-level outcomes and stage-specific summaries in wide format.</p>
+</dd>
+<dt>analysis_results</dt><dd><p>One row per simulation, strategy, and analysis in
+long format.</p>
+</dd>
+<dt>settings</dt><dd><p>A list of key design and simulation settings.</p>
+</dd>
+</dl>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">set.seed(123)
+enroll_rate &lt;- data.frame(rate = 12, duration = 6)
+fail_rate &lt;- data.frame(
+  treatment = c(&quot;Control&quot;, &quot;Experimental&quot;),
+  rate = c(0.6, 0.42),
+  dispersion = 0.4
+)
+dropout_rate &lt;- data.frame(
+  treatment = c(&quot;Control&quot;, &quot;Experimental&quot;),
+  rate = c(0.05, 0.05),
+  duration = c(12, 12)
+)
+fixed_design &lt;- sample_size_nbinom(
+  lambda1 = 0.6,
+  lambda2 = 0.42,
+  dispersion = 0.4,
+  power = 0.8,
+  alpha = 0.025,
+  accrual_rate = 12,
+  accrual_duration = 6,
+  trial_duration = 12,
+  max_followup = 6
+)
+gs_design &lt;- gsNBCalendar(
+  fixed_design,
+  k = 3,
+  test.type = 4,
+  alpha = 0.025,
+  sfu = sfHSD,
+  sfupar = -2,
+  sfl = sfHSD,
+  sflpar = 1,
+  analysis_times = c(4, 8, 12)
+)
+sim_res &lt;- sim_ssr_nbinom(
+  n_sims = 2,
+  enroll_rate = enroll_rate,
+  fail_rate = fail_rate,
+  dropout_rate = dropout_rate,
+  max_followup = 6,
+  design = gs_design,
+  seed = 123
+)
+names(sim_res)
+</code></pre>
+<pre><code>#&gt; [1] &quot;trial_results&quot;    &quot;analysis_results&quot; &quot;settings&quot;        
+</code></pre>
+<pre><code class="language-r">head(sim_res$trial_results)
+</code></pre>
+<pre><code>#&gt;                sim      strategy reject futility reject_stage futility_stage
+#&gt; No adaptation    1 No adaptation   TRUE    FALSE          IA2    No futility
+#&gt; Blinded SSR      1   Blinded SSR   TRUE    FALSE          IA2    No futility
+#&gt; Unblinded SSR    1 Unblinded SSR   TRUE    FALSE          IA2    No futility
+#&gt; No adaptation1   2 No adaptation   TRUE    FALSE          IA1    No futility
+#&gt; Blinded SSR1     2   Blinded SSR   TRUE    FALSE          IA1    No futility
+#&gt; Unblinded SSR1   2 Unblinded SSR   TRUE    FALSE          IA1    No futility
+#&gt;                stop_stage n_adapted adapted adapt_stage adapt_cut_time
+#&gt; No adaptation         IA2       229   FALSE         IA2       36.24644
+#&gt; Blinded SSR           IA2       229   FALSE         IA2       36.24644
+#&gt; Unblinded SSR         IA2       229   FALSE         IA2       36.24644
+#&gt; No adaptation1        IA1       229   FALSE         IA2             NA
+#&gt; Blinded SSR1          IA1       229   FALSE         IA2             NA
+#&gt; Unblinded SSR1        IA1       229   FALSE         IA2             NA
+#&gt;                adapt_enroll_frac adapt_months_to_close_pred adapt_allowed
+#&gt; No adaptation                  1                          0          TRUE
+#&gt; Blinded SSR                    1                          0          TRUE
+#&gt; Unblinded SSR                  1                          0          TRUE
+#&gt; No adaptation1                NA                         NA         FALSE
+#&gt; Blinded SSR1                  NA                         NA         FALSE
+#&gt; Unblinded SSR1                NA                         NA         FALSE
+#&gt;                adapt_applied participants_with_events_stop events_observed_stop
+#&gt; No adaptation          FALSE                           178                  645
+#&gt; Blinded SSR            FALSE                           178                  645
+#&gt; Unblinded SSR          FALSE                           178                  645
+#&gt; No adaptation1         FALSE                            64                  174
+#&gt; Blinded SSR1           FALSE                            64                  174
+#&gt; Unblinded SSR1         FALSE                            64                  174
+#&gt;                ia2_adapt_cut_time ia2_enroll_frac ia2_months_to_close_pred
+#&gt; No adaptation            36.24644               1                        0
+#&gt; Blinded SSR              36.24644               1                        0
+#&gt; Unblinded SSR            36.24644               1                        0
+#&gt; No adaptation1                 NA              NA                       NA
+#&gt; Blinded SSR1                   NA              NA                       NA
+#&gt; Unblinded SSR1                 NA              NA                       NA
+#&gt;                ia2_adapt_allowed ia2_adapt_applied    z_ia1    if_ia1 info_ia1
+#&gt; No adaptation               TRUE             FALSE 1.519561 0.3288325 25.45254
+#&gt; Blinded SSR                 TRUE             FALSE 1.519561 0.3288325 25.45254
+#&gt; Unblinded SSR               TRUE             FALSE 1.519561 0.3288325 25.45254
+#&gt; No adaptation1             FALSE             FALSE 4.065476 0.3467588 26.84008
+#&gt; Blinded SSR1               FALSE             FALSE 4.065476 0.3467588 26.84008
+#&gt; Unblinded SSR1             FALSE             FALSE 4.065476 0.3467588 26.84008
+#&gt;                ia1_time n_enrolled_ia1 participants_with_events_ia1
+#&gt; No adaptation  9.521823            124                           78
+#&gt; Blinded SSR    9.521823            124                           78
+#&gt; Unblinded SSR  9.521823            124                           78
+#&gt; No adaptation1 7.874376             87                           64
+#&gt; Blinded SSR1   7.874376             87                           64
+#&gt; Unblinded SSR1 7.874376             87                           64
+#&gt;                events_observed_ia1 ia1_info_method ia1_fallback    z_ia2
+#&gt; No adaptation                  245         blinded        FALSE 3.063249
+#&gt; Blinded SSR                    245         blinded        FALSE 3.063249
+#&gt; Unblinded SSR                  245         blinded        FALSE 3.063249
+#&gt; No adaptation1                 174         blinded        FALSE       NA
+#&gt; Blinded SSR1                   174         blinded        FALSE       NA
+#&gt; Unblinded SSR1                 174         blinded        FALSE       NA
+#&gt;                   if_ia2 info_ia2 ia2_time n_enrolled_ia2
+#&gt; No adaptation  0.8536041 66.07131 36.24644            229
+#&gt; Blinded SSR    0.8536041 66.07131 36.24644            229
+#&gt; Unblinded SSR  0.8536041 66.07131 36.24644            229
+#&gt; No adaptation1        NA       NA       NA             NA
+#&gt; Blinded SSR1          NA       NA       NA             NA
+#&gt; Unblinded SSR1        NA       NA       NA             NA
+#&gt;                participants_with_events_ia2 events_observed_ia2 ia2_info_method
+#&gt; No adaptation                           178                 645         blinded
+#&gt; Blinded SSR                             178                 645         blinded
+#&gt; Unblinded SSR                           178                 645         blinded
+#&gt; No adaptation1                           NA                  NA         blinded
+#&gt; Blinded SSR1                             NA                  NA         blinded
+#&gt; Unblinded SSR1                           NA                  NA         blinded
+#&gt;                ia2_fallback z_final if_final info_final final_time
+#&gt; No adaptation         FALSE      NA       NA         NA         NA
+#&gt; Blinded SSR           FALSE      NA       NA         NA         NA
+#&gt; Unblinded SSR         FALSE      NA       NA         NA         NA
+#&gt; No adaptation1        FALSE      NA       NA         NA         NA
+#&gt; Blinded SSR1          FALSE      NA       NA         NA         NA
+#&gt; Unblinded SSR1        FALSE      NA       NA         NA         NA
+#&gt;                n_enrolled_final participants_with_events_final
+#&gt; No adaptation                NA                             NA
+#&gt; Blinded SSR                  NA                             NA
+#&gt; Unblinded SSR                NA                             NA
+#&gt; No adaptation1               NA                             NA
+#&gt; Blinded SSR1                 NA                             NA
+#&gt; Unblinded SSR1               NA                             NA
+#&gt;                events_observed_final final_info_method final_fallback
+#&gt; No adaptation                     NA              &lt;NA&gt;          FALSE
+#&gt; Blinded SSR                       NA              &lt;NA&gt;          FALSE
+#&gt; Unblinded SSR                     NA              &lt;NA&gt;          FALSE
+#&gt; No adaptation1                    NA              &lt;NA&gt;          FALSE
+#&gt; Blinded SSR1                      NA              &lt;NA&gt;          FALSE
+#&gt; Unblinded SSR1                    NA              &lt;NA&gt;          FALSE
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

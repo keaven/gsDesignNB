@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Simulate recurrent events with fixed follow-up</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Simulate recurrent events with fixed follow-up</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:references">References</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Simulates recurrent events for a clinical trial with piecewise constant enrollment,
+exponential failure rates (Poisson process), and piecewise exponential dropout.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">nb_sim(
+  enroll_rate,
+  fail_rate,
+  dropout_rate = NULL,
+  max_followup = NULL,
+  n = NULL,
+  block = c(rep("Control", 2), rep("Experimental", 2)),
+  event_gap = 0
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>enroll_rate</code></td>
+<td>
+<p>A data frame with columns <code>rate</code> and <code>duration</code> defining
+the piecewise constant enrollment rates.</p>
+</td></tr>
+<tr><td><code>fail_rate</code></td>
+<td>
+<p>A data frame with columns <code>treatment</code> and <code>rate</code> defining
+the exponential failure rate for each treatment group.
+Optionally, a <code>dispersion</code> column can be provided to generate data from
+a negative binomial distribution. The dispersion parameter <code>k</code> is
+such that <span>\(\mathrm{Var}(Y) = \mu + k \mu^2\)</span>.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>A data frame with columns <code>treatment</code>, <code>rate</code>,
+and <code>duration</code> defining the piecewise constant dropout rates.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Numeric. Maximum duration of follow-up for
+each individual (relative to their randomization time).</p>
+</td></tr>
+<tr><td><code>n</code></td>
+<td>
+<p>Total sample size. If NULL, it is estimated from <code>enroll_rate</code>.
+If provided, enrollment stops when <code>n</code> subjects are recruited.</p>
+</td></tr>
+<tr><td><code>block</code></td>
+<td>
+<p>Block vector for treatment allocation. Default is
+<code>c(rep("Control", 2), rep("Experimental", 2))</code>.
+If NULL, simple randomization is used (treatments are assigned with
+equal probability). If provided, it specifies the block structure,
+for example, <code>c(rep("A", 2), rep("B", 2))</code> assigns 2 to group A and
+2 to group B in each block.</p>
+</td></tr>
+<tr><td><code>event_gap</code></td>
+<td>
+<p>Numeric. Gap duration after each event during which
+no new events are counted. Default is 0.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>The simulation generates data consistent with the negative binomial models described
+by Friede and Schmidli (2010) and Mütze et al. (2019). Specifically, it simulates
+a Gamma-distributed frailty variable for each individual (if dispersion &gt; 0),
+which acts as a multiplier for that individual's event rate. Events are then
+generated according to a Poisson process with this subject-specific rate.
+</p>
+<p>More explicitly, for a subject with baseline rate <span>\(\lambda\)</span> and exposure time
+<span>\(t\)</span>, the model used here is a Gamma&ndash;Poisson mixture:
+</p>
+<p>$$\Lambda_i \sim \mathrm{Gamma}(\text{shape}=1/k,\ \text{scale}=k\lambda), \quad Y_i \mid \Lambda_i \sim \mathrm{Poisson}(\Lambda_i t).$$</p>
+<p>Marginally, <span>\(Y_i\)</span> follows a negative binomial distribution with
+<span>\(\mathrm{E}[Y_i]=\mu=\lambda t\)</span> and <span>\(\mathrm{Var}(Y_i)=\mu + k\mu^2\)</span>.
+This <span>\(k\)</span> is the package dispersion parameter (and corresponds to
+<span>\(1/\theta\)</span> in <code><a href="https://rdrr.io/cran/MASS/man/glm.nb.html">MASS::glm.nb()</a></code> terminology).
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A data frame (tibble) with columns:
+</p>
+<dl>
+<dt>id</dt><dd><p>Subject identifier</p>
+</dd>
+<dt>treatment</dt><dd><p>Treatment group</p>
+</dd>
+<dt>enroll_time</dt><dd><p>Time of enrollment relative to trial start</p>
+</dd>
+<dt>tte</dt><dd><p>Time to event or censoring relative to randomization</p>
+</dd>
+<dt>calendar_time</dt><dd><p>Calendar time of event or censoring (enroll_time + tte)</p>
+</dd>
+<dt>event</dt><dd><p>Binary indicator: 1 for event, 0 for censoring</p>
+</dd>
+</dl>
+<p>Multiple rows per subject are returned (one for each event, plus one for the final censoring time).
+</p>
+<h2 id="sec:references" class="unnumbered">References</h2>
+<p>Friede, T., &amp; Schmidli, H. (2010). Blinded sample size reestimation with
+count data: methods and applications in multiple sclerosis.
+<em>Statistics in Medicine</em>, 29(10), 1145&ndash;1156. <a href="https://doi.org/10.1002/sim.3861">doi:10.1002/sim.3861</a>
+</p>
+<p>Mütze, T., Glimm, E., Schmidli, H., &amp; Friede, T. (2019).
+Group sequential designs for negative binomial outcomes.
+<em>Statistical Methods in Medical Research</em>,
+28(8), 2326&ndash;2347. <a href="https://doi.org/10.1177/0962280218773115">doi:10.1177/0962280218773115</a>
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">enroll_rate &lt;- data.frame(rate = 20 / (5 / 12), duration = 5 / 12)
+fail_rate &lt;- data.frame(treatment = c(&quot;Control&quot;, &quot;Experimental&quot;), rate = c(0.5, 0.3))
+dropout_rate &lt;- data.frame(
+  treatment = c(&quot;Control&quot;, &quot;Experimental&quot;),
+  rate = c(0.1, 0.05), duration = c(100, 100)
+)
+sim &lt;- nb_sim(enroll_rate, fail_rate, dropout_rate, max_followup = 2, n = 20)
+head(sim)
+</code></pre>
+<pre><code>#&gt;   id id    treatment enroll_time      tte calendar_time event
+#&gt; 1  1  1      Control  0.02392602 1.067476      1.091402     1
+#&gt; 2  1  1      Control  0.02392602 2.000000      2.023926     0
+#&gt; 3  2  2      Control  0.05413652 1.111066      1.165202     0
+#&gt; 4  3  3 Experimental  0.09334936 2.000000      2.093349     0
+#&gt; 5  4  4 Experimental  0.09611534 2.000000      2.096115     0
+#&gt; 6  5  5 Experimental  0.11372053 2.000000      2.113721     0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

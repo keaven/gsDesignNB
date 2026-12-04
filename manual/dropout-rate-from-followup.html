@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Convert average follow-up to a constant dropout hazard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Convert average follow-up to a constant dropout hazard</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Calibrates an exponential dropout model when every participant could be
+followed for the same duration in the absence of dropout.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">dropout_rate_from_followup(mean_followup, max_followup)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>mean_followup</code></td>
+<td>
+<p>Positive, finite average observed follow-up time.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Positive, finite potential follow-up time for each
+participant. Must be at least <code>mean_followup</code>.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>For dropout time <span>\(D\)</span> with exponential hazard <span>\(\delta\)</span> and a
+common follow-up cap <span>\(F\)</span>, the mean observed time is
+<span>\(E[\min(D,F)] = (1 - \exp(-\delta F))/\delta\)</span>.
+This function solves that equation, returning zero when the mean equals
+the cap. Both inputs must be scalars in the same time unit.
+</p>
+<p>A mean alone does not identify the dropout distribution. This conversion
+assumes independent exponential dropout and a common potential follow-up;
+it does not adjust for staggered enrollment with an earlier calendar cutoff.
+In an NB regression, the offset is the logarithm of each participant's
+observed exposure, not the logarithm of the overall average.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A non-negative dropout hazard per unit time, suitable for the
+<code>dropout_rate</code> argument of <code><a href="sample-size-nbinom.html">sample_size_nbinom()</a></code>.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r"># Mean 0.9 years, with one year of potential follow-up for everyone
+delta &lt;- dropout_rate_from_followup(0.9, 1)
+sample_size_nbinom(
+  lambda1 = 0.66, lambda2 = 0.528, dispersion = 0.8, power = 0.9,
+  accrual_rate = 100, accrual_duration = 1, trial_duration = 2,
+  max_followup = 1, dropout_rate = delta
+)
+</code></pre>
+<pre><code>#&gt; Sample size for negative binomial outcome
+#&gt; ==========================================
+#&gt; 
+#&gt; Sample size:     n1 = 1162, n2 = 1162, total = 2324
+#&gt; Expected events: 1242.4 (n1: 690.2, n2: 552.2)
+#&gt; Power: 90%, Alpha: 0.025 (1-sided)
+#&gt; Rates: control = 0.6600, treatment = 0.5280 (RR = 0.8000)
+#&gt; Dispersion: 0.8000, Avg exposure (calendar): 0.90
+#&gt; Dropout rate: 0.2146
+#&gt; Accrual: 1.0, Trial duration: 2.0
+#&gt; Max follow-up: 1.0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

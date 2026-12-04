@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Update group sequential bounds with observed information</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Update group sequential bounds with observed information</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Given a planned <code>gsNB</code> (or <code>gsDesign</code>) object and observed statistical
+information at one or more analyses, recompute the group sequential
+boundaries and return an updated design object together with a
+<code><a href="https://rdrr.io/cran/gsDesign/man/gsBoundSummary.html">gsDesign::gsBoundSummary()</a></code>-style table.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">update_gsNB(design, observed_info, spending_time = NULL)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>design</code></td>
+<td>
+<p>A <code>gsNB</code> or <code>gsDesign</code> object produced by
+<code><a href="gsnbcalendar.html">gsNBCalendar()</a></code> (or <code><a href="https://rdrr.io/cran/gsDesign/man/gsDesign.html">gsDesign::gsDesign()</a></code>).</p>
+</td></tr>
+<tr><td><code>observed_info</code></td>
+<td>
+<p>Numeric vector of observed statistical information at
+each analysis conducted so far.
+Its length must be between 1 and <code>design$k</code>.
+If shorter than <code>design$k</code>, information at future analyses is projected
+from the planned design.</p>
+</td></tr>
+<tr><td><code>spending_time</code></td>
+<td>
+<p>Optional numeric vector the same length as
+<code>observed_info</code> giving the spending time (between 0 and 1) for each
+analysis.  When <code>NULL</code>, spending time equals the information fraction.
+If shorter than <code>design$k</code>, future spending times are taken from the
+planned design.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p>The observed information determines the covariance structure of the test
+statistics (via the information fraction <code>timing</code>), while <code>spending_time</code>
+controls how much of the error-spending budget has been used.
+When <code>spending_time</code> is <code>NULL</code> (the default), spending is driven by the
+observed information fraction.  Supplying an explicit <code>spending_time</code> is
+useful when the monitoring charter specifies calendar-driven spending that
+differs from the observed information fraction.
+</p>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list with components:
+</p>
+<dl>
+<dt>design</dt><dd><p>The updated <code>gsDesign</code> object with recalculated
+boundaries.</p>
+</dd>
+<dt>bounds</dt><dd><p>A data frame from <code><a href="https://rdrr.io/cran/gsDesign/man/gsBoundSummary.html">gsDesign::gsBoundSummary()</a></code>
+showing Z-boundaries, nominal p-values, approximate treatment effects
+at the boundary, and cumulative crossing probabilities at each
+analysis.</p>
+</dd>
+<dt>info</dt><dd><p>A data frame with one row per analysis containing the
+information fraction (<code>IF</code>), spending time (<code>spending_time</code>),
+upper and lower Z-boundaries, and cumulative upper and lower
+spending.</p>
+</dd>
+</dl>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">library(gsDesign)
+</code></pre>
+<pre><code class="language-plain message">#&gt; Attaching package: ‘gsDesign’
+#&gt; 
+#&gt; The following object is masked from ‘package:gsDesignNB’:
+#&gt; 
+#&gt;     toInteger
+</code></pre>
+<pre><code class="language-r">nb_ss &lt;- sample_size_nbinom(
+  lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9,
+  accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+)
+gs &lt;- gsNBCalendar(nb_ss, k = 3, analysis_times = c(12, 18, 24))
+
+# After observing information at the first interim
+upd &lt;- update_gsNB(gs, observed_info = gs$n.I[1] * 0.95)
+upd$bounds
+</code></pre>
+<pre><code>#&gt;   Analysis               Value Efficacy Futility
+#&gt;  IA 1: 32%                   Z   3.0253  -0.2814
+#&gt;      N: 15         p (1-sided)   0.0012   0.6108
+#&gt;                ~delta at bound   1.5860  -0.1475
+#&gt;            P(Cross) if delta=0   0.0012   0.3892
+#&gt;            P(Cross) if delta=1   0.1318   0.0143
+#&gt;  IA 2: 64%                   Z   2.5838   0.8587
+#&gt;      N: 28         p (1-sided)   0.0049   0.1953
+#&gt;                ~delta at bound   0.9615   0.3195
+#&gt;            P(Cross) if delta=0   0.0057   0.8138
+#&gt;            P(Cross) if delta=1   0.5475   0.0411
+#&gt;      Final                   Z   1.9967   1.9967
+#&gt;      N: 44         p (1-sided)   0.0229   0.0229
+#&gt;                ~delta at bound   0.5963   0.5963
+#&gt;            P(Cross) if delta=0   0.0234   0.9766
+#&gt;            P(Cross) if delta=1   0.9000   0.1000
+</code></pre>
+<pre><code class="language-r">upd$info
+</code></pre>
+<pre><code>#&gt;   Analysis     IF spending_time upper_bound lower_bound cum_upper_spend
+#&gt; 1        1 0.3245        0.3245      3.0253     -0.2814        0.001242
+#&gt; 2        2 0.6441        0.6441      2.5838      0.8587        0.005668
+#&gt; 3        3 1.0000        1.0000      1.9967      1.9967        0.025000
+#&gt;   cum_lower_spend
+#&gt; 1        0.014302
+#&gt; 2        0.041108
+#&gt; 3        0.100000
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

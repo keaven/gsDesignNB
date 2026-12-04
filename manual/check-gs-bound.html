@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Check group sequential bounds</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Check group sequential bounds</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Updates the group sequential design boundaries based on observed information
+and checks if boundaries have been crossed.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">check_gs_bound(
+  sim_results,
+  design,
+  info_scale = c("blinded", "unblinded"),
+  info_col = NULL,
+  boundary_update = NULL,
+  spending = NULL,
+  full_spending_at_final = TRUE,
+  final_info_col = "info_blinded_final_projected",
+  ignore_futility = FALSE
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>sim_results</code></td>
+<td>
+<p>Data frame of simulation results (from <code><a href="sim-gs-nbinom.html">sim_gs_nbinom()</a></code>).</p>
+</td></tr>
+<tr><td><code>design</code></td>
+<td>
+<p>The planning <code>gsNB</code> object.</p>
+</td></tr>
+<tr><td><code>info_scale</code></td>
+<td>
+<p>Character. Legacy selector for <code>"blinded"</code> (default) or
+<code>"unblinded"</code> information. Ignored when <code>info_col</code> is supplied.</p>
+</td></tr>
+<tr><td><code>info_col</code></td>
+<td>
+<p>Optional explicit column name containing the information
+metric to use for bounds, e.g. <code>"info_unblinded_ml"</code> or
+<code>"info_blinded_mom"</code>.</p>
+</td></tr>
+<tr><td><code>boundary_update</code></td>
+<td>
+<p><code>"fixed"</code> or <code>"recompute"</code>. <code>NULL</code> preserves the legacy path.</p>
+</td></tr>
+<tr><td><code>spending</code></td>
+<td>
+<p>Spending strategy as in <code><a href="gsnbpower.html">gsNBPower()</a></code>. <code>NULL</code> preserves legacy
+behavior unless another monitoring option is supplied.</p>
+</td></tr>
+<tr><td><code>full_spending_at_final</code></td>
+<td>
+<p>Complete error spending at the final analysis.</p>
+</td></tr>
+<tr><td><code>final_info_col</code></td>
+<td>
+<p>Projected-final information column for <code>"expected_final"</code>.</p>
+</td></tr>
+<tr><td><code>ignore_futility</code></td>
+<td>
+<p>Ignore futility stops when evaluating nonbinding Type I error.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A data frame with added columns:
+</p>
+<dl>
+<dt>cross_upper</dt><dd><p>Logical, true if upper bound crossed (efficacy)</p>
+</dd>
+<dt>cross_lower</dt><dd><p>Logical, true if lower bound crossed (futility)</p>
+</dd>
+<dt>cross_harm</dt><dd><p>Logical, true if harm bound crossed (test.type 7 or 8)</p>
+</dd>
+</dl>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">design &lt;- gsDesign::gsDesign(k = 2, n.fix = 100, test.type = 2, timing = c(0.5, 1))
+sim_df &lt;- data.frame(
+  sim = c(1, 1, 2, 2),
+  analysis = c(1, 2, 1, 2),
+  z_stat = c(2.5, NA, -0.2, 2.2),
+  blinded_info = c(50, 100, 50, 100),
+  unblinded_info = c(50, 100, 50, 100)
+)
+check_gs_bound(sim_df, design)
+</code></pre>
+<pre><code>#&gt;   sim analysis z_stat blinded_info unblinded_info cross_upper cross_lower
+#&gt; 1   1        1    2.5           50             50       FALSE       FALSE
+#&gt; 2   1        2     NA          100            100       FALSE       FALSE
+#&gt; 3   2        1   -0.2           50             50       FALSE       FALSE
+#&gt; 4   2        2    2.2          100            100        TRUE       FALSE
+#&gt;   cross_harm
+#&gt; 1      FALSE
+#&gt; 2      FALSE
+#&gt; 3      FALSE
+#&gt; 4      FALSE
+</code></pre>
+<pre><code class="language-r">check_gs_bound(sim_df, design, info_col = &quot;unblinded_info&quot;)
+</code></pre>
+<pre><code>#&gt;   sim analysis z_stat blinded_info unblinded_info cross_upper cross_lower
+#&gt; 1   1        1    2.5           50             50       FALSE       FALSE
+#&gt; 2   1        2     NA          100            100       FALSE       FALSE
+#&gt; 3   2        1   -0.2           50             50       FALSE       FALSE
+#&gt; 4   2        2    2.2          100            100        TRUE       FALSE
+#&gt;   cross_harm
+#&gt; 1      FALSE
+#&gt; 2      FALSE
+#&gt; 3      FALSE
+#&gt; 4      FALSE
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

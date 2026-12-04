@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Summarize adaptive SSR simulation results</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Summarize adaptive SSR simulation results</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Produces trial-level and analysis-level summaries from the output of
+<code>sim_ssr_nbinom()</code>. The summary includes expected sample size, stopping
+probabilities, expected participants with events, and expected events
+observed.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">summarize_ssr_sim(x, by = "strategy")</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>x</code></td>
+<td>
+<p>A <code>sim_ssr_nbinom</code> object or a data frame containing the
+<code>trial_results</code> component returned by <code>sim_ssr_nbinom()</code>.</p>
+</td></tr>
+<tr><td><code>by</code></td>
+<td>
+<p>Character vector of grouping columns for the trial-level summary.
+Defaults to <code>"strategy"</code>.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list with:
+</p>
+<dl>
+<dt>trial_summary</dt><dd><p>Trial-level grouped summary.</p>
+</dd>
+<dt>analysis_summary</dt><dd><p>Analysis-level grouped summary.</p>
+</dd>
+</dl>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">set.seed(123)
+enroll_rate &lt;- data.frame(rate = 10, duration = 4)
+fail_rate &lt;- data.frame(
+  treatment = c(&quot;Control&quot;, &quot;Experimental&quot;),
+  rate = c(0.5, 0.35),
+  dispersion = 0.3
+)
+fixed_design &lt;- sample_size_nbinom(
+  lambda1 = 0.5,
+  lambda2 = 0.35,
+  dispersion = 0.3,
+  power = 0.8,
+  alpha = 0.025,
+  accrual_rate = 10,
+  accrual_duration = 4,
+  trial_duration = 8,
+  max_followup = 4
+)
+gs_design &lt;- gsNBCalendar(
+  fixed_design,
+  k = 3,
+  test.type = 4,
+  alpha = 0.025,
+  analysis_times = c(3, 5, 8)
+)
+sim_res &lt;- sim_ssr_nbinom(
+  n_sims = 2,
+  enroll_rate = enroll_rate,
+  fail_rate = fail_rate,
+  max_followup = 4,
+  design = gs_design,
+  strategies = &quot;No adaptation&quot;,
+  seed = 321
+)
+summarize_ssr_sim(sim_res)$trial_summary
+</code></pre>
+<pre><code>#&gt;        strategy n_sims rejection_rate futility_rate mean_n sd_n pct_adapted
+#&gt; 1 No adaptation      2              1             0    240    0           0
+#&gt;   expected_participants_with_events expected_events_observed pct_reach_ia1
+#&gt; 1                             153.5                    349.5           100
+#&gt;   mean_if_ia1 mean_ia1_time mean_participants_with_events_ia1
+#&gt; 1    0.348474      11.05364                                65
+#&gt;   mean_events_observed_ia1 n_fallback_ia1 cross_ia1 pct_futility_ia1
+#&gt; 1                    161.5              0         0                0
+#&gt;   pct_reach_ia2 mean_if_ia2 mean_ia2_time mean_participants_with_events_ia2
+#&gt; 1           100   0.7963431      22.37044                             153.5
+#&gt;   mean_events_observed_ia2 n_fallback_ia2 cross_ia2 pct_futility_ia2
+#&gt; 1                    349.5              0         1                0
+#&gt;   pct_reach_final mean_if_final mean_final_time
+#&gt; 1               0           NaN             NaN
+#&gt;   mean_participants_with_events_final mean_events_observed_final
+#&gt; 1                                 NaN                        NaN
+#&gt;   n_fallback_final cross_final pct_futility_final mean_adapt_cut_time
+#&gt; 1                0           0                  0            22.37044
+#&gt;   mean_adapt_enroll_pct mean_adapt_months_to_close pct_adapt_allowed
+#&gt; 1              96.04167                  0.8668991               100
+#&gt;   pct_adapt_applied
+#&gt; 1                 0
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0.29">
+<title>Simulate recurrent events with seasonal rates</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pkgdown-like.min.css">
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.3</small>
+<a href="../articles.html">Articles</a>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="pagesjs-toggle"></span>
+<a href="https://github.com/keaven/gsDesignNB/" title="GitHub repository"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Simulate recurrent events with seasonal rates</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-right">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>Simulates recurrent events where event rates depend on the season.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">nb_sim_seasonal(
+  enroll_rate,
+  fail_rate,
+  dropout_rate = NULL,
+  max_followup = NULL,
+  randomization_start_date = NULL,
+  n = NULL,
+  block = c(rep("Control", 2), rep("Experimental", 2))
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>enroll_rate</code></td>
+<td>
+<p>A data frame with columns <code>rate</code> and <code>duration</code>.</p>
+</td></tr>
+<tr><td><code>fail_rate</code></td>
+<td>
+<p>A data frame with columns <code>treatment</code>, <code>season</code>, <code>rate</code>, and optionally <code>dispersion</code>.
+Seasons should be &quot;Spring&quot;, &quot;Summer&quot;, &quot;Fall&quot;, &quot;Winter&quot;.</p>
+</td></tr>
+<tr><td><code>dropout_rate</code></td>
+<td>
+<p>A data frame with columns <code>treatment</code>, <code>rate</code>, <code>duration</code>.</p>
+</td></tr>
+<tr><td><code>max_followup</code></td>
+<td>
+<p>Numeric. Max follow-up duration (years).</p>
+</td></tr>
+<tr><td><code>randomization_start_date</code></td>
+<td>
+<p>Date. Start of randomization.</p>
+</td></tr>
+<tr><td><code>n</code></td>
+<td>
+<p>Integer. Total sample size.</p>
+</td></tr>
+<tr><td><code>block</code></td>
+<td>
+<p>Character vector for block randomization.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A data frame of class <code>nb_sim_seasonal</code> with columns:
+<code>id</code>, <code>treatment</code>, <code>season</code>, <code>enroll_time</code>, <code>start</code>, <code>end</code>, <code>event</code>, <code>calendar_start</code>, <code>calendar_end</code>.
+Rows represent intervals of risk or events. <code>event=1</code> indicates an event at <code>end</code>.
+<code>event=0</code> indicates censoring or end of a seasonal interval at <code>end</code>.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">enroll_rate &lt;- data.frame(rate = 20 / (5 / 12), duration = 5 / 12)
+fail_rate &lt;- data.frame(
+  treatment = rep(c(&quot;Control&quot;, &quot;Experimental&quot;), each = 4),
+  season = rep(c(&quot;Winter&quot;, &quot;Spring&quot;, &quot;Summer&quot;, &quot;Fall&quot;), times = 2),
+  rate = c(0.6, 0.5, 0.4, 0.5, 0.4, 0.3, 0.2, 0.3)
+)
+sim &lt;- nb_sim_seasonal(
+  enroll_rate = enroll_rate,
+  fail_rate = fail_rate,
+  max_followup = 1,
+  randomization_start_date = as.Date(&quot;2020-01-01&quot;),
+  n = 20
+)
+head(sim)
+</code></pre>
+<pre><code>#&gt;   id    treatment enroll_time season     start       end event  cal_start
+#&gt; 1  1      Control  0.01539654 Winter 0.0000000 0.1488745     0 2020-01-06
+#&gt; 2  1      Control  0.01539654 Spring 0.1488745 0.4007568     0 2020-03-01
+#&gt; 3  1      Control  0.01539654 Summer 0.4007568 0.6526391     0 2020-06-01
+#&gt; 4  1      Control  0.01539654   Fall 0.6526391 0.9017835     0 2020-09-01
+#&gt; 5  1      Control  0.01539654 Winter 0.9017835 1.0000000     0 2020-12-01
+#&gt; 6  2 Experimental  0.02811628 Winter 0.0000000 0.1361548     0 2020-01-11
+#&gt;      cal_end
+#&gt; 1 2020-03-01
+#&gt; 2 2020-06-01
+#&gt; 3 2020-09-01
+#&gt; 4 2020-12-01
+#&gt; 5 2021-01-05
+#&gt; 6 2020-03-01
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by Keaven Anderson, Hongtao Zhang, and Andrea Maes</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.0.29</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+</body>
+</html>
