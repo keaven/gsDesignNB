@@ -1,19 +1,16 @@
 ---
 title: "From negative binomial counts to time-to-event models"
-output:
-  rmarkdown::html_vignette:
-    toc: true
+knit: litedown:::knit
 bibliography: time-to-event.bib
 vignette: >
   %\VignetteIndexEntry{From negative binomial counts to time-to-event models}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4,
-  out.width = "100%", dpi = 120
+litedown::reactor(
+  collapse = TRUE, fig.width = 8, fig.height = 4
 )
 library(ggplot2)
 ```
@@ -931,4 +928,3 @@ stopifnot(max(abs(
 cat("All analytical and numerical checks passed.\n")
 ```
 
-## References
