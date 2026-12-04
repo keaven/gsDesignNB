@@ -1,17 +1,15 @@
 ---
 title: "Verification of sample size calculation via simulation"
-output: rmarkdown::html_vignette
+knit: litedown:::knit
 vignette: >
   %\VignetteIndexEntry{Verification of sample size calculation via simulation}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include=FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  dpi = 72
+litedown::reactor(
+  collapse = TRUE
 )
 ```
 
@@ -92,11 +90,11 @@ print(design)
 
 ## Simulation results
 
-We simulated 3,600 trials at the corrected sample size ($n = `r design$n_total`$).
-For each trial, we also analyzed the first $n = 422$ subjects to provide a comparison with the 
+We simulated 3,600 trials at the corrected sample size ($n = `{r} design$n_total`$).
+For each trial, we also analyzed the first $n = 422$ subjects to provide a comparison with the
 naive (uncorrected) sample size.
-This number of simulations achieves a standard error for the power estimate 
-of approximately 0.005 when the true power is 90% ($\sqrt{0.9 \times 0.1 / 3600} = 0.005$). 
+This number of simulations achieves a standard error for the power estimate
+of approximately 0.005 when the true power is 90% ($\sqrt{0.9 \times 0.1 / 3600} = 0.005$).
 The simulation script is located in `data-raw/generate_simulation_data.R`.
 
 ```{r load_results}
@@ -176,11 +174,11 @@ We compare the theoretical predictions from `sample_size_nbinom()` with the obse
 
 **Key distinction: Total Exposure vs Exposure at Risk**
 
-*   **Total Exposure** (`tte_total`): The calendar time a subject is on study, from randomization 
+*   **Total Exposure** (`tte_total`): The calendar time a subject is on study, from randomization
     to the analysis cut date (or censoring). This is the same for both treatment arms by design.
-*   **Exposure at Risk** (`tte`): The time during which a subject can experience a *new* event. 
-    After each event, there is an "event gap" period during which new events are not counted 
-    (e.g., representing recovery time or treatment effect). This differs by treatment group 
+*   **Exposure at Risk** (`tte`): The time during which a subject can experience a *new* event.
+    After each event, there is an "event gap" period during which new events are not counted
+    (e.g., representing recovery time or treatment effect). This differs by treatment group
     because the group with more events loses more time to gaps.
 
 ```{r summary_table, eval=!is.null(results)}
@@ -298,14 +296,14 @@ summary_df |>
 
 **Notes:**
 
-*   **Total Exposure** is the average calendar follow-up time per subject. The theoretical value is 
-    the same for both arms (symmetric design), while simulated values may differ slightly due to 
+*   **Total Exposure** is the average calendar follow-up time per subject. The theoretical value is
+    the same for both arms (symmetric design), while simulated values may differ slightly due to
     sampling variability in enrollment and dropout.
-*   **Exposure at Risk** is the time during which new events can occur, after subtracting the 
-    "event gap" periods following each event. The control group has lower exposure at risk because 
+*   **Exposure at Risk** is the time during which new events can occur, after subtracting the
+    "event gap" periods following each event. The control group has lower exposure at risk because
     it experiences more events (higher rate), each followed by a gap period.
 *   **Events per Subject** is the mean number of events per subject in each treatment group.
-*   **Variance** uses the median of the estimated variances (SE²) from each simulation, which is robust 
+*   **Variance** uses the median of the estimated variances (SE²) from each simulation, which is robust
     to outliers from unstable model fits.
 
 ### Distribution of the test statistic
@@ -590,8 +588,8 @@ score_display <- data.frame(
   `Score null rejection` = score_sweep$type1_score_corrected,
   `Score null MCSE` = score_sweep$se_type1_score_corrected, check.names = FALSE
 )
-knitr::kable(score_display, digits = 4, row.names = FALSE,
-             caption = "Broad-sweep calibration at corrected Wald sample sizes; 3,500 replicates per truth and cell")
+lt(score_display) |>
+  lt_header(title = "Broad-sweep calibration at corrected Wald sample sizes; 3,500 replicates per truth and cell")
 ```
 
 Corrected-design score power ranges from
@@ -608,7 +606,7 @@ This pattern --- where the naive formula appears well-calibrated --- reflects a 
 
 1.  **Design-stage bias** (hurts power): The naive effective rate $\lambda/(1+\lambda g)$ overestimates the true
     population-level effective rate, leading to an underestimated variance and thus a sample size that is too small.
-    
+
 2.  **Analysis-stage bias** (helps power): The model-based standard error from `MASS::glm.nb()` tends to
     slightly underestimate the true standard deviation of $\hat\theta$, making the Wald test slightly
     anti-conservative (z-statistic too extreme, more rejections).

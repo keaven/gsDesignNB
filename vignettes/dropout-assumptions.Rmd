@@ -1,18 +1,15 @@
 ---
 title: "Dropout assumptions"
-output: rmarkdown::html_vignette
+knit: litedown:::knit
 bibliography: gsDesignNB.bib
 vignette: >
   %\VignetteIndexEntry{Dropout assumptions}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include=FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>"
-)
+litedown::reactor(collapse = TRUE)
 ```
 
 ```{r setup}
@@ -75,20 +72,18 @@ dropout_summary <- function(delta) {
     mean_followup_months = 12 * (1 - exp(-delta * max_fu)) / delta
   )
 }
-knitr::kable(
-  rbind(
-    "Average follow-up 16 months" = dropout_summary(delta_mean),
-    "10% annual dropout" = dropout_summary(delta_10)
-  ),
-  digits = 3,
-  caption = "The two stated dropout assumptions are not equivalent."
+dropout_table <- data.frame(
+  assumption = c("Average follow-up 16 months", "10% annual dropout"),
+  rbind(dropout_summary(delta_mean), dropout_summary(delta_10))
 )
+lt::lt(dropout_table) |>
+  lt::lt_header(title = "The two stated dropout assumptions are not equivalent.")
 ```
 
 An average of 16 months out of 18 needs about
-`r sprintf("%.0f%%", 100 * (1 - exp(-delta_mean)))` annual dropout, not 10%.
+`{r} sprintf("%.0f%%", 100 * (1 - exp(-delta_mean)))` annual dropout, not 10%.
 And 10% annual dropout gives an average of about
-`r sprintf("%.1f", 12 * (1 - exp(-delta_10 * max_fu)) / delta_10)` months.
+`{r} sprintf("%.1f", 12 * (1 - exp(-delta_10 * max_fu)) / delta_10)` months.
 The design statement mixes two different assumptions.
 
 ## Why variability in exposure matters
@@ -162,18 +157,18 @@ conv <- data.frame(
   )
 )
 conv$total <- 2 * conv$n_per_arm
-knitr::kable(conv, digits = 2, row.names = FALSE)
+lt::lt(conv)
 ```
 
 In this example:
 
 - **1 vs 2:** The average follow-up is the same, but calibrated dropout makes
   exposure vary between participants. That raises the sample size from
-  `r conv$total[1]` to `r conv$total[2]`. The common-exposure convention
+  `{r} conv$total[1]` to `{r} conv$total[2]`. The common-exposure convention
   therefore underestimates the requirement when the average comes from
   dropout.
 - **2 vs 3:** These are the two halves of the design statement. They differ by
-  `r conv$total[2] - conv$total[3]` participants because they assume different
+  `{r} conv$total[2] - conv$total[3]` participants because they assume different
   amounts of dropout.
 - **4:** Inflation is the most conservative convention. It discards the partial
   follow-up that the NB likelihood actually uses. The observed-exposure
@@ -201,9 +196,9 @@ c(
 ```
 
 The exact expected information needs about
-`r round(z^2 * sum(1 / w) / log(0.75)^2)` per arm. The $Q$ approximation
-(`r designs[[2]]$n1`) is slightly conservative. Common exposure
-(`r designs[[1]]$n1`) is too small.
+`{r} round(z^2 * sum(1 / w) / log(0.75)^2)` per arm. The $Q$ approximation
+(`{r} designs[[2]]$n1`) is slightly conservative. Common exposure
+(`{r} designs[[1]]$n1`) is too small.
 
 ## Sensitivity to average follow-up
 
