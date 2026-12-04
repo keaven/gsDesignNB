@@ -20,7 +20,23 @@
 - **Package management**: Standard R package structure.
 - **Build & reload**: Use `devtools::load_all()` for interactive development.
 - **Testing**: Run tests with `testit::test_pkg()` (or `Rscript tests/test-all.R`).
-- **Documentation**: Generate documentation with `devtools::document()`. The site is built with `pkgdown`. For a correctly styled local preview, use `xfun::serve_dir("docs")` after `pkgdown::build_site()` (not `pkgdown::preview_site()`, which uses `file://` and often loads without CSS).
+- **Documentation**: Generate documentation with `devtools::document()`. The site is built with `litedown::pkg_site()` into `site/`; use `xfun::serve_dir("site")` for a local preview.
+
+## Vignettes
+
+- Use litedown, not knitr or rmarkdown. Set `knit: litedown:::knit` in the YAML header and include `%\VignetteIndexEntry{...}`, `%\VignetteEngine{litedown::vignette}`, and `%\VignetteEncoding{UTF-8}` in `vignette`. Configure chunk defaults with `litedown::reactor()`.
+- Add each new vignette's filename stem to an appropriate `site.articles` group in `site/_litedown.yml`.
+- Inline R uses `` `{r} expression` ``, not knitr's `` `r expression` ``.
+- Write display math with the delimiters adjacent to the expression, e.g. `$$x + y$$` or:
+
+  ```
+  $$x +
+  y$$
+  ```
+
+  Do not put `$$` on separate lines. Avoid a continuation line starting with `+ `, `- `, or another Markdown list marker, which can break the math.
+- Use `lt` or litedown's data-frame rendering for tables, not `knitr::kable()`. Leave `lt` tables as visible top-level expressions: `print()` inside a loop or conditional does not invoke litedown's table renderer. Split conditional tables into chunks with `eval=...`; use visible `litedown::raw_text()` expressions for conditional Markdown.
+- Declare a bibliography in YAML when citations are used; omit a manual `References` heading because litedown adds it. Keep figure options such as `fig.width`, `fig.height`, and `fig.cap` in litedown chunks.
 
 ## Coding standards & patterns
 
