@@ -17,7 +17,7 @@
 <meta name="function-index" content="function-index.json">
 </head>
 <body>
-<nav class="site-nav"><p><a href="index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.4</small>
+<nav class="site-nav"><p><a href="index.html" class="brand">gsDesignNB</a> <small class="version">v1.0.1</small>
 <a href="articles.html">Articles</a>
 <a href="manual.html">Manual</a>
 <a href="news.html">News</a>
@@ -34,6 +34,7 @@
 <article class="">
 <nav id="TOC" class="side side-right">
 <ul class="numbered">
+<li><a href="#sec:gsdesignnb-1-1-0">gsDesignNB 1.1.0</a></li>
 <li><a href="#sec:gsdesignnb-1-0-0">gsDesignNB 1.0.0</a></li>
 <li><a href="#sec:gsdesignnb-0-4-0">gsDesignNB 0.4.0</a>
 <ul>
@@ -79,6 +80,7 @@
 </li>
 </ul>
 </nav>
+<h2 id="sec:gsdesignnb-1-1-0" class="unnumbered">gsDesignNB 1.1.0</h2>
 <h2 id="sec:gsdesignnb-1-0-0" class="unnumbered">gsDesignNB 1.0.0</h2>
 <ul>
 <li>Now requires gsDesign &gt;= 4.0.0, and aligned <code>gsNB()</code> and <code>gsNBCalendar()</code> defaults with it: <code>astar</code> now defaults to 0.1 (previously 0, which selected <code>1 - alpha</code> for <code>test.type = 5</code> or <code>6</code>; use <code>astar = 1 - alpha</code> to reproduce earlier designs) and <code>sfharm</code> now defaults to <code>gsDesign::sfLDPocock</code>, so the defaults do not trigger the gsDesign 4.0.0 <code>astar = 0</code> deprecation warning (<a href="https://github.com/keaven/gsDesignNB/issues/59">#59</a>).</li>

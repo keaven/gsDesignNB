@@ -17,7 +17,7 @@
 <meta name="function-index" content="../function-index.json">
 </head>
 <body>
-<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.4</small>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v1.0.1</small>
 <a href="../articles.html">Articles</a>
 <a href="../manual.html">Manual</a>
 <a href="../news.html">News</a>
@@ -108,20 +108,20 @@ sim &lt;- nb_sim_seasonal(
 )
 head(sim)
 </code></pre>
-<pre><code>#&gt;   id    treatment enroll_time season     start       end event  cal_start
-#&gt; 1  1 Experimental  0.01745005 Winter 0.0000000 0.1468210     0 2020-01-07
-#&gt; 2  1 Experimental  0.01745005 Spring 0.1468210 0.3987033     0 2020-03-01
-#&gt; 3  1 Experimental  0.01745005 Summer 0.3987033 0.6505855     0 2020-06-01
-#&gt; 4  1 Experimental  0.01745005   Fall 0.6505855 0.8997300     0 2020-09-01
-#&gt; 5  1 Experimental  0.01745005 Winter 0.8997300 1.0000000     0 2020-12-01
-#&gt; 6  2      Control  0.02404481 Winter 0.0000000 0.1402262     0 2020-01-09
+<pre><code>#&gt;   id treatment enroll_time season      start        end event  cal_start
+#&gt; 1  1   Control   0.0146876 Winter 0.00000000 0.01702995     1 2020-01-06
+#&gt; 2  1   Control   0.0146876 Winter 0.01702995 0.14958345     0 2020-01-12
+#&gt; 3  1   Control   0.0146876 Spring 0.14958345 0.40146572     0 2020-03-01
+#&gt; 4  1   Control   0.0146876 Summer 0.40146572 0.65334799     0 2020-06-01
+#&gt; 5  1   Control   0.0146876   Fall 0.65334799 0.90249242     0 2020-09-01
+#&gt; 6  1   Control   0.0146876 Winter 0.90249242 1.00000000     0 2020-12-01
 #&gt;      cal_end
-#&gt; 1 2020-03-01
-#&gt; 2 2020-06-01
-#&gt; 3 2020-09-01
-#&gt; 4 2020-12-01
-#&gt; 5 2021-01-06
-#&gt; 6 2020-03-01
+#&gt; 1 2020-01-12
+#&gt; 2 2020-03-01
+#&gt; 3 2020-06-01
+#&gt; 4 2020-09-01
+#&gt; 5 2020-12-01
+#&gt; 6 2021-01-05
 </code></pre>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
 

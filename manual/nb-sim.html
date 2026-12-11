@@ -18,7 +18,7 @@
 <meta name="function-index" content="../function-index.json">
 </head>
 <body>
-<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v0.4.4</small>
+<nav class="site-nav"><p><a href="../index.html" class="brand">gsDesignNB</a> <small class="version">v1.0.1</small>
 <a href="../articles.html">Articles</a>
 <a href="../manual.html">Manual</a>
 <a href="../news.html">News</a>
@@ -159,12 +159,12 @@ sim &lt;- nb_sim(enroll_rate, fail_rate, dropout_rate, max_followup = 2, n = 20)
 head(sim)
 </code></pre>
 <pre><code>#&gt;   id id    treatment enroll_time       tte calendar_time event
-#&gt; 1  1  1      Control  0.02650829 2.0000000     2.0265083     0
-#&gt; 2  2  2      Control  0.03391144 0.6565130     0.6904245     1
-#&gt; 3  2  2      Control  0.03391144 1.7462204     1.7801318     0
-#&gt; 4  3  3 Experimental  0.08474529 1.9901170     2.0748623     1
-#&gt; 5  3  3 Experimental  0.08474529 2.0000000     2.0847453     0
-#&gt; 6  4  4 Experimental  0.08478539 0.9699641     1.0547495     1
+#&gt; 1  1  1 Experimental  0.04835526 2.0000000     2.0483553     0
+#&gt; 2  2  2      Control  0.06187046 0.9059011     0.9677715     1
+#&gt; 3  2  2      Control  0.06187046 2.0000000     2.0618705     0
+#&gt; 4  3  3 Experimental  0.07185635 2.0000000     2.0718563     0
+#&gt; 5  4  4      Control  0.07811444 0.3315026     0.4096171     1
+#&gt; 6  4  4      Control  0.07811444 1.4165421     1.4946565     1
 </code></pre>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/manual.min.css">
 
