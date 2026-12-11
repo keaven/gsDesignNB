@@ -1,3 +1,6 @@
+# gsDesignNB 1.1.0
+
+
 # gsDesignNB 1.0.0
 
 - Now requires gsDesign >= 4.0.0, and aligned `gsNB()` and `gsNBCalendar()` defaults with it: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`, so the defaults do not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
