@@ -69,40 +69,44 @@ export(update_gsNB)
 import(data.table)
 importFrom(MASS,glm.nb)
 importFrom(data.table,as.data.table)
-importFrom(gsDesign,gsBoundSummary)
-importFrom(gsDesign,gsDesign)
-importFrom(gsDesign,sfBetaDist)
-importFrom(gsDesign,sfCauchy)
-importFrom(gsDesign,sfExponential)
-importFrom(gsDesign,sfExtremeValue)
-importFrom(gsDesign,sfExtremeValue2)
-importFrom(gsDesign,sfGapped)
-importFrom(gsDesign,sfHSD)
-importFrom(gsDesign,sfLDOF)
-importFrom(gsDesign,sfLDPocock)
-importFrom(gsDesign,sfLinear)
-importFrom(gsDesign,sfLogistic)
-importFrom(gsDesign,sfNormal)
-importFrom(gsDesign,sfPoints)
-importFrom(gsDesign,sfPower)
-importFrom(gsDesign,sfStep)
-importFrom(gsDesign,sfTDist)
-importFrom(gsDesign,sfTrimmed)
-importFrom(gsDesign,sfTruncated)
-importFrom(gsDesign,sfXG1)
-importFrom(gsDesign,sfXG2)
-importFrom(gsDesign,sfXG3)
+importFrom(gsDesign,
+  gsBoundSummary,
+  gsDesign,
+  sfBetaDist,
+  sfCauchy,
+  sfExponential,
+  sfExtremeValue,
+  sfExtremeValue2,
+  sfGapped,
+  sfHSD,
+  sfLDOF,
+  sfLDPocock,
+  sfLinear,
+  sfLogistic,
+  sfNormal,
+  sfPoints,
+  sfPower,
+  sfStep,
+  sfTDist,
+  sfTrimmed,
+  sfTruncated,
+  sfXG1,
+  sfXG2,
+  sfXG3
+)
 importFrom(simtrial,rpwexp_enroll)
-importFrom(stats,coef)
-importFrom(stats,fitted)
-importFrom(stats,pnorm)
-importFrom(stats,poisson)
-importFrom(stats,predict)
-importFrom(stats,qnorm)
-importFrom(stats,rexp)
-importFrom(stats,rgamma)
-importFrom(stats,rpois)
-importFrom(stats,setNames)
-importFrom(stats,uniroot)
-importFrom(stats,vcov)
+importFrom(stats,
+  coef,
+  fitted,
+  pnorm,
+  poisson,
+  predict,
+  qnorm,
+  rexp,
+  rgamma,
+  rpois,
+  setNames,
+  uniroot,
+  vcov
+)
 importFrom(utils,tail)
