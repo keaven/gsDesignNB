@@ -1,5 +1,6 @@
 # gsDesignNB 1.0.0
 
+- Added a vignette connecting gamma-Poisson recurrent events with first-event survival, covering log-hazard panels for treatment effects on frailty dispersion, biological interpretations, alternative parametric models including Anderson's VLDAFT model, and semiparametric testing options, using analytical figures and numerical checks without new dependencies (#62).
 - Now requires gsDesign >= 4.0.0, and aligned `gsNB()` and `gsNBCalendar()` defaults with it: `astar` now defaults to 0.1 (previously 0, which selected `1 - alpha` for `test.type = 5` or `6`; use `astar = 1 - alpha` to reproduce earlier designs) and `sfharm` now defaults to `gsDesign::sfLDPocock`, so the defaults do not trigger the gsDesign 4.0.0 `astar = 0` deprecation warning (#59).
 - Fixed `toInteger()` for `gsNB` designs to store whole-number sample sizes exactly; floating-point error could leave the final sample size slightly off an integer, making simulations that enroll that many participants fail (#61).
 - Added `gsNBPower()` for fixed-size scenario power with score/Wald approximations, combined expected cut rules, and four spending strategies; added opt-in matching simulation-bound strategies, blinded final-information projections, and strategy-study vignettes (#40).
