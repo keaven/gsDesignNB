@@ -159,13 +159,13 @@ dropout_rate &lt;- data.frame(
 sim &lt;- nb_sim(enroll_rate, fail_rate, dropout_rate, max_followup = 2, n = 20)
 head(sim)
 </code></pre>
-<pre><code>#&gt;   id id    treatment enroll_time        tte calendar_time event
-#&gt; 1  1  1      Control 0.005881315 0.07410978     0.0799911     1
-#&gt; 2  1  1      Control 0.005881315 1.08734198     1.0932233     0
-#&gt; 3  2  2 Experimental 0.029935167 0.11810003     0.1480352     1
-#&gt; 4  2  2 Experimental 0.029935167 1.79190778     1.8218429     1
-#&gt; 5  2  2 Experimental 0.029935167 2.00000000     2.0299352     0
-#&gt; 6  3  3 Experimental 0.047498226 1.47712280     1.5246210     1
+<pre><code>#&gt;   id id    treatment enroll_time       tte calendar_time event
+#&gt; 1  1  1      Control 0.009016036 1.8471974     1.8562134     1
+#&gt; 2  1  1      Control 0.009016036 2.0000000     2.0090160     0
+#&gt; 3  2  2 Experimental 0.027555457 0.1255256     0.1530810     0
+#&gt; 4  3  3      Control 0.035496466 2.0000000     2.0354965     0
+#&gt; 5  4  4 Experimental 0.096751618 0.8923770     0.9891287     1
+#&gt; 6  4  4 Experimental 0.096751618 2.0000000     2.0967516     0
 </code></pre>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.1/css/manual.min.css">
 
