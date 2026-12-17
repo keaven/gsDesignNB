@@ -23,7 +23,7 @@ site:
       contents: [gsDesign, gsBoundSummary, sfBetaDist, sfCauchy, sfExponential, sfExtremeValue, sfExtremeValue2, sfGapped, sfHSD, sfLDOF, sfLDPocock, sfLinear, sfLogistic, sfNormal, sfPoints, sfPower, sfStep, sfTDist, sfTrimmed, sfTruncated, sfXG1, sfXG2, sfXG3]
   articles:
     Design fundamentals:
-      contents: [sample-size-nbinom, dropout-assumptions, non-inferiority-example]
+      contents: [sample-size-nbinom, dropout-assumptions, non-inferiority-example, frailty-time-to-event]
     Simulation and validation:
       contents: [simulation-example, seasonal-simulation, verification-simulation, score-vs-wald-simulation]
     Group sequential monitoring:
