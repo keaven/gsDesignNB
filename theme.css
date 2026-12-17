@@ -8,7 +8,6 @@
 /* the dark scheme inverts the page: pre-invert colors so they render as above */
 @media (prefers-color-scheme: dark) {
   :root {
-    --pk-primary: #ff7a83;
     --pk-nav-fg: #000;
   }
 }
