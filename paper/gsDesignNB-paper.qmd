@@ -72,6 +72,9 @@ library(gsDesignNB)
 library(gsDesign)
 library(ggplot2)
 library(knitr)
+calendar_example <- readRDS("../inst/extdata/gs_simulation_results.rds")
+calendar_power <- calendar_example$summary_gs$power
+calendar_mcse <- sqrt(calendar_power * (1 - calendar_power) / calendar_example$n_sims)
 strategy_study <- readRDS("../inst/extdata/gs_strategy_summary.rds")
 strategy_results <- strategy_study$summary
 strategy_results$failure_rate <- strategy_results$n_failed / strategy_results$n_sims
@@ -198,8 +201,9 @@ To make the workflow concrete, consider a recurrent-event superiority trial.
 The control-arm event rate is 0.5 events/month, the target rate ratio is 0.70,
 the dispersion is $k = 0.5$, maximum follow-up is 12 months, the exponential dropout hazard is 0.10
 per year (about 9.5% of participants dropping out within a year), and the
-endpoint counts only events separated by at least 20 days. Accrual is piecewise, with 12
-participants/month for the first 6 months and 24 participants/month for the next 6 months. The
+endpoint counts only events separated by at least 20 days. Enrollment doubles after month 6
+and ends at month 12. The design scales the reference rates of 12 and 24 participants
+per month to achieve the required information. The
 planned analysis uses the score test with one-sided $\alpha = 0.025$ and 90% power.
 The futility boundary uses a Cauchy spending function
 [@anderson2010fitting] with parameters specifying that 56% and 63% of total futility
@@ -225,7 +229,7 @@ ex_fixed <- sample_size_nbinom(
 
 # Note: the gsDesign argument `k` below is the number of analyses (K),
 # not the NB dispersion parameter k used elsewhere in this paper.
-ex_gs <- ex_fixed |>
+ex_plan <- ex_fixed |>
   gsNBCalendar(
     k = 3,                                  # K = 3 analyses (2 interim + final)
     test.type = 4,                          # non-binding futility bound
@@ -235,8 +239,8 @@ ex_gs <- ex_fixed |>
     sfl = sfCauchy,                         # futility: Cauchy spending
     sflpar = c(0.4, 0.75, 0.56, 0.63),      # 56%/63% spending at IF 0.4/0.75
     analysis_times = c(9, 14, 24)           # calendar months for each look
-  ) |>
-  gsDesignNB::toInteger()
+  )
+ex_gs <- gsDesignNB::toInteger(ex_plan)
 ```
 
 ```{r worked-design-summary, echo=FALSE}
@@ -244,7 +248,7 @@ ex_design_summary <- data.frame(
   Quantity = c(
     "Fixed-design sample size",
     "Group sequential final sample size",
-    "Target information",
+    "Final information after rounding",
     "Expected final counted events",
     "Average final exposure",
     "Score-test sizing"
@@ -265,11 +269,16 @@ knitr::kable(
 )
 ```
 
-The fixed design requires `r round(ex_fixed$n_total)` participants. After calendar-time group
-sequential monitoring and integer rounding, the final maximum sample size is
-`r round(ex_gs$n_total[ex_gs$k])`. The same object stores the expected information, exposure, and
-event totals at each analysis. These quantities are the inputs used by the simulation engines, so
-the operating-characteristic calculations inherit the same calendar and recurrent-event assumptions.
+The fixed design requires `r round(ex_fixed$n_total)` participants. At months 9 and 14,
+the projected information fractions are `r sprintf("%.3f", ex_plan$timing[1])` and
+`r sprintf("%.3f", ex_plan$timing[2])`. These fractions determine the covariance
+and, by default, the spending at each look. The sequential design requires
+`r sprintf("%.2f", ex_plan$n_total[3])` participants before rounding. Rounding up
+for equal allocation gives **`r ex_gs$n_total[3]` participants**, or
+`r ex_gs$n1[3]` per arm. The corresponding monthly enrollment rates are
+`r sprintf("%.2f", ex_gs$n_total[3] / 18)` and `r sprintf("%.2f", ex_gs$n_total[3] / 9)`.
+Enrollment ends before the second look, but participants continue to
+contribute information through month 24.
 
 ```{r worked-boundary-table, echo=FALSE}
 ex_boundaries <- data.frame(
@@ -288,6 +297,27 @@ knitr::kable(
   caption = "Calendar-time group sequential looks for the design example."
 )
 ```
+
+A direct check uses the upper boundaries and the returned information levels
+to compute the probability of crossing by each look under the null. Because
+futility is nonbinding, the calculation leaves the lower boundary open.
+
+```{r worked-calibration}
+null_prob <- gsDesign::gsProbability(
+  k = 3, theta = 0, n.I = ex_gs$n.I,
+  a = rep(-Inf, 3), b = ex_gs$upper$bound
+)
+alpha_spent <- cumsum(null_prob$upper$prob)
+stopifnot(max(abs(alpha_spent -
+  sfHSD(0.025, ex_gs$timing, -2)$spend)) < 1e-6)
+```
+
+The cumulative probabilities are `r paste(sprintf("%.5f", alpha_spent), collapse = ", ")`.
+With the futility rule followed under the alternative, the canonical normal
+approximation gives `r sprintf("%.2f", 100 * sum(ex_gs$upper$prob[, 2]))`% power
+after rounding. This check addresses boundary calibration under the planning
+model. Finite-sample performance also depends on how the statistic and
+information are estimated.
 
 ```{r worked-design-figure, echo=FALSE, fig.cap="Information fraction and cumulative sample size for the design example."}
 ex_plot_data <- data.frame(
@@ -317,11 +347,6 @@ ggplot(ex_plot_data, aes(x = Month, y = Information)) +
     panel.grid.minor = element_blank()
   )
 ```
-
-The worked example is intentionally small enough to render as part of the manuscript, but it is
-not a toy calculation: it uses piecewise accrual, dropout, maximum follow-up, an event gap, score
-sizing, calendar-time monitoring, non-binding futility, and integer rounding. The longer vignettes
-reuse the same objects for simulation and SSR operating-characteristic studies.
 
 ### Calendar timing, enrollment, and event gaps
 
@@ -770,24 +795,31 @@ score-versus-Wald factorial study.
 
 ### Calendar-time design construction
 
-The `gsNBCalendar()` function creates a group sequential design with $K$ planned analyses from a
-`sample_size_nbinom_result` by evaluating the planned design at user-specified calendar analysis
-times. (The `gsDesign` argument `k` denotes the number of analyses $K$; it should not be confused
-with the NB dispersion parameter $k$ used elsewhere in this paper.)
-For each look it recomputes expected enrollment, exposure, events, and variance under the
-planned accrual and follow-up structure, then stores the corresponding statistical information in
-the `n.I` slot inherited from `gsDesign`. The resulting `gsNB` object therefore behaves like a
-`gsDesign` object for spending functions and boundary summaries while retaining the NB-specific
-quantities needed for simulation and interpretation.
-When harm monitoring is part of the group sequential plan, `gsNBCalendar()` passes the corresponding
-`gsDesign` harm-bound spending function, parameters, and bound-selection indicators through to the
-inherited design object.
+Let $t_1 < \cdots < t_K$ be prespecified calendar dates from first enrollment.
+For a reference accrual pattern, `gsNBCalendar()` projects the variance of the
+log rate ratio at each date, accounting for staggered entry, dropout,
+follow-up limits and event gaps. Write $I_j$ for its reciprocal and
+$f_j=I_j/I_K$. Under the canonical joint normal approximation,
+$\operatorname{Corr}(Z_i,Z_j)=\sqrt{f_i/f_j}$ for $i\leq j$.
+Thus changing an interim date can change the boundaries even when the
+cumulative error allocated to each look stays fixed.
 
-This calendar-time emphasis matters because timing of analyses in trials is often primarily
-governed by operational issues, and thus we have chosen this approach to analysis timing. This also
-makes computation faster since there is no root-finding for when analyses are expected. Finally,
-calendar times are easily adjusted if the information fractions derived from this approach are
-thought inappropriate. If $C_j$ denotes a calendar floor for look $j$,
+The package supplies $f_1,\ldots,f_K$ to `gsDesign()` as `timing` **before**
+solving for the boundaries and maximum information $I^*$. These fractions
+also determine spending unless the protocol specifies separate upper or
+lower spending times through `usTime` or `lsTime`. If the protocol includes
+harm monitoring, the design passes its spending function and active looks
+to `gsDesign()` as well.
+
+Multiplying all accrual rates by $I^*/I_K$ scales expected enrollment,
+event counts and information by the same factor, leaving the fractions
+unchanged. The denominator uses the projection at the requested final
+date. After rounding enrollment, `toInteger()` recalculates the boundaries
+and probabilities at the resulting information levels. Conversely, when
+the design specifies fractions, `gsNB()` solves for interim dates using
+the same information model and the fixed design's final date.
+
+Operational monitoring can combine several conditions. If $C_j$ denotes a calendar floor for look $j$,
 $\delta_j$ a minimum separation from the prior look, and $\mathcal{I}_j$ the target information
 for that look, the analysis time for $j = 1, \ldots, K$ can be expressed schematically as
 
@@ -913,14 +945,15 @@ be checked after the fact.
 
 ### Example 1: fixed design to calendar-time GS simulation
 
-The first workflow shows the main path from fixed-design planning to a calendar-time GS simulation.
-The full executable version appears in the group-sequential simulation vignette; the code here is a
-minimal example.
+Here the target is 80% power with one-sided $\alpha=0.025$. We plan six
+months of uniform enrollment, at most six months of follow-up per participant,
+no dropout and analyses at months 4, 8 and 12. The input enrollment rate
+specifies a pattern that is scaled to the required sample size.
 
-```r
+```{r workflow-calendar}
 library(gsDesignNB)
 
-# Enrollment: 12 subjects/month for 6 months
+# Reference enrollment pattern over six months
 enroll_rate <- data.frame(rate = 12, duration = 6)
 
 # Event rates (fail_rate follows simtrial convention)
@@ -930,14 +963,6 @@ fail_rate <- data.frame(
   rate = c(0.6, 0.42),
   # NB dispersion parameter k
   dispersion = c(0.4, 0.4)
-)
-
-# Monthly dropout rate; the final rate for each arm
-# extends through max_followup regardless of duration
-dropout_rate <- data.frame(
-  treatment = c("Control", "Experimental"),
-  rate = c(0.05, 0.05),
-  duration = c(12, 12)
 )
 
 fixed_design <- sample_size_nbinom(
@@ -959,21 +984,28 @@ fixed_design <- sample_size_nbinom(
 gs_design <- gsNBCalendar(
   fixed_design,
   k = 3,
-  test.type = 4,
+  test.type = 4, beta = 0.20,
   analysis_times = c(4, 8, 12)
-)
+) |>
+  gsDesignNB::toInteger()
+enroll_rate$rate <- gs_design$n_total[3] / enroll_rate$duration
 
-# n_sims = 50 is for illustration only; the GS verification
-# vignette uses 3,600 replicates for its cached results.
+```
+
+With `r gs_design$n_total[3]` participants, the first two information
+fractions are `r sprintf("%.3f", gs_design$timing[1])` and
+`r sprintf("%.3f", gs_design$timing[2])`. The planned second efficacy
+boundary is $Z=`r sprintf("%.4f", gs_design$upper$bound[2])`$.
+The two 50-replicate examples below illustrate the interface. They are
+too small to estimate power or Type I error precisely.
+
+```r
 sim_gs <- sim_gs_nbinom(
   n_sims = 50,
   enroll_rate = enroll_rate,
   fail_rate = fail_rate,
-  dropout_rate = dropout_rate,
   max_followup = 6,
-  n_target = ceiling(
-    utils::tail(gs_design$n_total, 1)
-  ),
+  n_target = gs_design$n_total[3],
   design = gs_design,
   cuts = lapply(
     gs_design$T,
@@ -991,13 +1023,11 @@ oc <- summarize_gs_sim(
 oc$analysis_summary
 ```
 
-The `analysis_summary` element of `oc` contains per-look cumulative rejection and futility
-probabilities, mean observed information, and mean calendar time at each look, so that the
-simulated operating characteristics can be compared directly to the planned boundaries. This
-example illustrates the main software-design principle of the package: the fixed design determines
-the target information, `gsNBCalendar()` maps that information to calendar looks,
-`sim_gs_nbinom()` generates trial histories consistent with the planning assumptions, and
-`check_gs_bound()` applies the group sequential boundaries on the selected information scale.
+The `analysis_summary` element of `oc` reports cumulative rejection and futility
+probabilities, mean observed information and mean calendar time by analysis.
+The expected information used for planning can differ from the information
+estimated in a simulated trial. Here `check_gs_bound()` updates the boundaries
+using the unblinded maximum likelihood information at each interim.
 
 ### Example 2: information-based SSR
 
@@ -1011,7 +1041,6 @@ ssr_res <- sim_ssr_nbinom(
   n_sims = 50,
   enroll_rate = enroll_rate,
   fail_rate = fail_rate,
-  dropout_rate = dropout_rate,
   max_followup = 6,
   design = gs_design,
   strategies = c("No adaptation", "Blinded SSR", "Unblinded SSR"),
@@ -1024,12 +1053,8 @@ summarize_ssr_sim(ssr_res)$trial_summary[
 ]
 ```
 
-The SSR simulation-study article uses this same engine to define a 90-scenario grid and adds
-design constraints on when adaptation is allowed. The bundled package cache keeps the non-null
-power grid deliberately small for portable documentation builds, while the null Type I calibration
-tables are stored at production scale. The essential software idea is already visible in the
-compact example: one `gsNB` planning object can drive both non-adaptive and adaptive
-operating-characteristic evaluations.
+Both examples use the same enrollment, follow-up and monitoring plan.
+The larger SSR study below used a separate design and archived simulation runs.
 
 ### Additional workflows
 
@@ -1065,41 +1090,53 @@ rate $\in \{12, 18, 24\}$/month, and true rate ratio $\text{RR} \in \{0.6, 0.7, 
 (ninety combinations in total). The planned design was built with `sample_size_nbinom()` and
 `gsNBCalendar()`, targeting 90% power for RR = 0.7 with $k = 0.5$, $\lambda_1 = 0.5$/month, and
 planned accrual of 26/month, for a planned total sample size of 312 and a maximum follow-up of
-12 months. The bundled article cache uses $3{,}600$ replicates per RR $<1$ power scenario,
+12 months. These archived simulations used the original calendar calibration. Using the
+projected information fractions for sizing gives 310 participants for this
+uniform enrollment scenario. The archived estimates describe the original
+312-participant design throughout, including the no-adaptation arm.
+The bundled article cache uses $3{,}600$ replicates per RR $<1$ power scenario,
 $20{,}000$ replicates per RR $=1$ null scenario, and $1{,}000$ replicates per RR $>1$ interior-null
 scenario. The dedicated non-binding Type I tables use an additional $20{,}000$ replicates per
 dispersion and test statistic. See the `ssr-simulation-study` vignette for the full scenario grid,
 replicate controls, and cache-regeneration code.
 
 Three strategies were compared: (1) no adaptation, (2) blinded SSR, and (3) unblinded SSR, all
-using a group sequential design with Hwang--Shih--DeCani spending functions
-[@hwang1990group]. In all cases, the SSR re-estimates nuisance parameters (event rates and
+using Hwang--Shih--DeCani efficacy spending [@hwang1990group] and Cauchy futility spending. In all cases, the SSR re-estimates nuisance parameters (event rates and
 dispersion) to update the required information, while holding the target treatment effect at its
 planned value. This is an information-based approach: the adapted sample size reflects updated
 nuisance parameters, not the observed interim effect size. Conditional-power-based SSR, which
 incorporates the interim treatment effect estimate, is outside the scope of this package.
 
-@tbl-simulation-reporting summarizes how the Monte Carlo evidence is divided between the manuscript
-and the package supplement. For a rejection probability $\hat p$ based on $B$ replicates, the Monte
-Carlo standard error is $\sqrt{\hat p(1-\hat p)/B}$; this is reported or bounded for the main
-simulation summaries.
+@tbl-simulation-reporting lists the package articles and the validation script
+in `data-raw/` that document each study. For a rejection probability $\hat p$
+based on $B$ replicates, the Monte Carlo standard error (MCSE) is
+$\sqrt{\hat p(1-\hat p)/B}$.
 
-| Component | Manuscript role | Supplementary package article | Replicates and reported quantities |
-|:----------|:----------------|:------------------------------|:-----------------------------------|
-| Fixed-design verification | Demonstrate agreement between NB planning formulas and simulated power | `verification-simulation`, `sample-size-nbinom` | Scenario-specific power, information, and Monte Carlo error checks |
-| Event-gap correction | Show where the Jensen correction changes sample size and power | `simulation-example`, `verification-simulation` | 64-scenario sweep; 3,500 or 10,000 replicates depending on table; corrected vs naive $n$ and power |
-| Wald versus score inference | Compare Wald and score tests under Wald- and score-sized designs | `score-vs-wald-simulation` | 27-scenario factorial grid; 20,000 null replicates and 3,500 power replicates per cell; Type I error, power, and null Z distributions |
-| Planned-calendar-time information validation | Compare expected and simulated information for `gsNB()` and `gsNBCalendar()` | `data-raw/gs_validation_study.R` | Specified eight-scenario study; 20,000 null and 5,000 alternative replicates per timing method; refreshed estimator-validation archive pending |
-| Estimated-information monitoring | Compare fixed and recomputed boundaries, information estimators, and spending rules | `group-sequential-power`, `group-sequential-power-study` | Current-source production checkpoint snapshot; completed versus planned cells, rejection intervals, failures, and rejection-or-failure sensitivity |
-| SSR Type I calibration | Summarize null rejection and adapted sample size | `ssr-simulation-study` | 20,000 replicates for RR = 1; rejection rate, Monte Carlo standard error (MCSE), mean $n$, and percent adapted |
-| SSR power recovery | Compare no adaptation, blinded SSR, and unblinded SSR under nuisance misspecification | `ssr-simulation-study` | Bundled production cache uses 3,600 replicates per RR $<1$ scenario and 1,000 replicates per RR $>1$ scenario |
-| SSR starting-size sensitivity | Compare Wald- and score-sized starting designs under the score final test | `ssr-simulation-study` | Low-event stress setting; 5,000 null and 3,000 planned-effect replicates per starting-size rule |
-| Estimation diagnostics | Check whether ML, MoM, and fallback labels affect monitoring conclusions | `blinded-info-diagnostics`, `ssr-simulation-study` | Blinded/unblinded information paths, nuisance estimates, and estimator fallback labels |
+| Study | Package article or script | Design and results |
+|:--------------------|:----------------------------------------|:---------------------------------------|
+| Fixed designs | `verification-simulation`, `sample-size-nbinom` | Compare planned and simulated power and information by scenario. |
+| Event gaps | `simulation-example`, `verification-simulation` | Compare sample size and power with and without the Jensen correction across 64 scenarios, with 3,500 or 10,000 replicates per table. |
+| Wald and score tests | `score-vs-wald-simulation` | Estimate Type I error, power, and null $Z$ distributions in 27 scenarios with 20,000 null and 3,500 power replicates per cell. |
+| Calendar design | `group-sequential-simulation` | Estimate power for a three-look trial with 3,600 replicates. |
+| Information by date | `gs_validation_study.R` | Plan 20,000 null and 5,000 alternative replicates per timing method in eight scenarios. Results pending. |
+| Monitoring | `group-sequential-power`, `group-sequential-power-study` | Compare fixed and updated bounds. The partial archive reports rejections and failures under the original calibration. |
+| SSR Type I error | `ssr-simulation-study` | Estimate rejection, mean sample size, and frequency of adaptation with 20,000 replicates at RR = 1. |
+| SSR power | `ssr-simulation-study` | Compare fixed, blinded, and unblinded strategies with 3,600 replicates per RR $<1$ scenario and 1,000 per RR $>1$ scenario. |
+| SSR starting size | `ssr-simulation-study` | Compare Wald and score sizing for the score test with 5,000 null and 3,000 alternative replicates per rule. |
+| Estimation | `blinded-info-diagnostics`, `ssr-simulation-study` | Compare information estimates and record when an estimator requires a fallback. |
 
-: Simulation reporting map. The package articles are treated as executable supplementary material
-for the condensed results reported in the manuscript. {#tbl-simulation-reporting}
+: Simulation studies and supporting material. {#tbl-simulation-reporting}
 
 ### Results
+
+**Calendar design with separate spending times.** The three-look example in
+`group-sequential-simulation` uses `r calendar_example$gs_nb$n_total[3]`
+participants and a rate ratio of $2/3$. Analyses occur at months 10, 18, and 24.
+Efficacy spending uses times 0.10, 0.18, and 1, while futility spending follows
+the information fractions. With unblinded information estimates, the estimated
+power was `r sprintf("%.2f", 100 * calendar_power)`%
+(MCSE `r sprintf("%.2f", 100 * calendar_mcse)` percentage points).
+This example uses the revised calendar calibration.
 
 **Expected information at planned analyses.** The information-validation study compares
 information-fraction timing from `gsNB()` with fixed calendar looks at months 10, 18, and 24 from
@@ -1128,14 +1165,19 @@ calibration when information and final-information projections are estimated fro
 
 The separate strategy study plans 92 cells across planned-nuisance, misspecified-nuisance,
 and operational timing/SSR tiers. The snapshot generated on `r strategy_study$generated_at`
-contains `r nrow(strategy_study$cells)` completed current-source cells;
-`r strategy_study$excluded_checkpoints` incompatible or non-production checkpoints are excluded.
+contains `r nrow(strategy_study$cells)` completed cells from the original implementation. The archive excludes
+`r strategy_study$excluded_checkpoints` incompatible or non-production checkpoints.
+Four completed cells have a different enrollment target under the revised
+calendar calibration. In the front-loaded scenarios, the low-rate alternative
+changes from 584 to 588 participants and the high-rate null and alternative
+change from 118 to 120. The futility scenario changes from 376 to 378.
+The results below describe the original designs.
 Each completed null cell uses 20,000 replicates and each alternative cell uses 5,000.
 The full study is not complete. @tbl-strategy-coverage makes its coverage explicit, and
 @tbl-strategy-partial summarizes selected rules within the completed Tier A cells only.
 
 ```{r tbl-strategy-coverage, echo=FALSE}
-#| tbl-cap: "Current-source checkpoint coverage; the planned strategy study is incomplete."
+#| tbl-cap: "Archived monitoring study coverage by tier."
 knitr::kable(strategy_study$coverage, row.names = FALSE,
              col.names = c("Tier", "Completed cells", "Planned cells"))
 ```
@@ -1194,11 +1236,8 @@ is conservative in the same design, with empirical Type I error ranging from 0.0
 Thus the preferred remedy is to align the analysis and simulation engine with the score test and
 then verify power, rather than to lower alpha for a Wald analysis.
 
-These bundled SSR results predate the event-gap consistency update in `blinded_ssr()`.
-They document the archived implementation, not recalibrated operating characteristics for
-the revised adaptive rule. The no-adaptation comparator is unaffected by that SSR change;
-adaptive power, null rejection, and adapted sample sizes require fresh production evaluation
-before they are attributed to the current implementation.
+The SSR results also predate the event-gap update in `blinded_ssr()`.
+Fresh simulations are required to assess the revised design and adaptive rule.
 
 | Test | $k$ | Strategy | Type I | Mean $n$ | % adapted |
 |:-----|:---:|:---------|:------:|:--------:|:---------:|
@@ -1322,7 +1361,7 @@ both Type I error and power; increasing the target power or total information sl
 preferable to reverting to a Wald test with inflated Type I error.
 
 The SSR study likewise shows how the package's computational layer supports statistical design
-checks. The production score-test grid confirms that adverse nuisance-parameter misspecification
+checks. The archived score-test grid shows that adverse nuisance-parameter misspecification
 can be diagnosed and that SSR moves sample size in the expected direction, but it also shows why
 the final test statistic matters. The non-binding null simulations show that Wald analyses
 exhibit mild Type I error inflation in this configuration, whereas score analyses are conservative at the
@@ -1374,9 +1413,10 @@ functions but a coherent interface for recurrent-event trial planning and evalua
 The **gsDesignNB** package is available from CRAN at
 <https://CRAN.R-project.org/package=gsDesignNB> and from GitHub at
 <https://github.com/keaven/gsDesignNB>, with documentation at
-<https://keaven.github.io/gsDesignNB/>. This paper describes version 1.0.0. Until that version is
-on CRAN, some functions and defaults described here, such as `gsNB()` and `gsNBPower()`, require
-the development version from GitHub, for example via `remotes::install_github("keaven/gsDesignNB")`.
+<https://keaven.github.io/gsDesignNB/>. The worked analyses use the source revision
+accompanying this manuscript, including the calendar calibration correction
+in issue [#64](https://github.com/keaven/gsDesignNB/issues/64). To reproduce
+the results, install that revision with `R CMD INSTALL .` from the repository root.
 The package requires R $\geq$ 4.1.0 and **gsDesign** $\geq$ 4.0.0, and depends primarily
 on R [@R-base], **gsDesignNB** [@R-gsDesignNB], **gsDesign** [@R-gsDesign],
 **data.table** [@R-data.table], **simtrial** [@R-simtrial], and **MASS** [@MASS].
@@ -1404,7 +1444,9 @@ to 20,000 replicates per scenario.
 
 `Rscript data-raw/summarize_paper_studies.R` publishes a compact strategy snapshot without
 running new simulations. It includes only production checkpoints whose recorded source
-fingerprints match the current monitoring implementation and reports missing scenario coverage.
+fingerprints match the implementation used to summarize them. The archived
+results in this paper predate the calendar correction. See `paper/REPLICATION.md`
+for instructions on regenerating each study.
 The `group-sequential-power` and `group-sequential-power-study` articles provide the asymptotic
 workflow and qualified simulation evidence, respectively.
 

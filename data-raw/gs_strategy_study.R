@@ -16,6 +16,7 @@ if (!all(tiers %in% c("A", "B", "C"))) stop("tiers must be A, B, or C.")
 devtools::load_all(".", quiet = TRUE)
 data.table::setDTthreads(1L)
 source_signature <- tools::md5sum(c(
+  "R/gsNBCalendar.R", "R/sample_size_nbinom.R", "inst/extdata/gs_simulation_results.rds",
   "R/gsNBPower.R", "R/check_gs_bound.R", "R/sim_gs_nbinom.R",
   "R/blinded_ssr.R", "R/get_cut_date.R", "data-raw/gs_strategy_study.R"
 ))

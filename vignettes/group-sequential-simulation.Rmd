@@ -81,11 +81,11 @@ nb_ss
 
 ### Group sequential design
 
-Now we convert this a group sequential design with 3 analyses after
-10, 18 and 24 months.
-Note that the final analysis time must be the same as for the fixed design.
-The relative enrollment rates will be increased to increase the sample size
-as with standard group sequential design theory.
+At months 10, 18 and 24, we project the information for the log rate ratio.
+The fraction of the final information available at each date determines
+the correlation between looks. We calibrate the boundaries at those
+fractions and scale enrollment to attain the required maximum information.
+The efficacy spending times can differ from the information fractions.
 We specify `usTime = c(0.1, 0.18, 1)` which along with the `sfLinear()` spending
 function will spend 10%, 18% and 100% of the cumulative $\alpha$ at the 3
 planned analyses regardless of the observed statistical information at each
@@ -165,7 +165,7 @@ gs_nb |>
     title = "Group Sequential Design Bounds for Negative Binomial Outcome",
     subtitle = paste0(
       "N = ", ceiling(gs_nb$n_total[gs_nb$k]),
-      ", Expected events = ", round(gs_nb$nb_design$total_events, 1)
+      ", Expected events = ", round(gs_nb$events[gs_nb$k], 1)
     )
   )
 ```
@@ -206,6 +206,12 @@ if (!file.exists(results_file)) {
 
 if (results_file != "") {
   sim_data <- readRDS(results_file)
+  stopifnot(
+    isTRUE(all.equal(sim_data$gs_nb$n_total, gs_nb$n_total)),
+    isTRUE(all.equal(sim_data$gs_nb$n.I, gs_nb$n.I)),
+    isTRUE(all.equal(sim_data$gs_nb$upper$bound, gs_nb$upper$bound)),
+    isTRUE(all.equal(sim_data$gs_nb$lower$bound, gs_nb$lower$bound))
+  )
   results <- sim_data$results
   summary_gs <- summarize_gs_sim(results)
   analysis_summary <- data.table::as.data.table(summary_gs$analysis_summary)
@@ -435,6 +441,10 @@ The `usTime = c(0.1, 0.18, 1)` specification provides conservative alpha spendin
 at early analyses, preserving most of the Type I error for later analyses when
 more information is available.
 
-With `{r} n_sims` simulations, the standard error for the power estimate is approximately 0.5%.
-The observed power of `{r} sprintf("%.1f%%", summary_gs$power * 100)` is close to the design
-target of 90%, validating the sample size calculation methodology.
+For `{r} gs_nb$n_total[gs_nb$k]` participants, estimated power was
+`{r} sprintf("%.1f%%", summary_gs$power * 100)` across `{r} n_sims` trials.
+The Monte Carlo standard error was
+`{r} sprintf("%.2f", 100 * sqrt(summary_gs$power * (1 - summary_gs$power) / n_sims))`
+percentage points. This comparison evaluates power under one alternative.
+The separate null crossing check in the paper evaluates efficacy spending
+under the canonical group sequential model.

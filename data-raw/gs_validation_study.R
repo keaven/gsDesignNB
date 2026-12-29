@@ -209,7 +209,7 @@ for (scenario_index in seq_len(nrow(scenario_grid))) {
       seed <- base_seed + scenario_index * 1000L + timing_index * 100L + truth_index
       cell_file <- file.path(
         cell_dir,
-        sprintf("information-v1__%s__%s__%s__%d.rds",
+        sprintf("information-v2__%s__%s__%s__%d.rds",
                 scenario$scenario, timing_method, truth, n_sims)
       )
       if (file.exists(cell_file)) {

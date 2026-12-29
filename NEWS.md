@@ -1,5 +1,6 @@
 # gsDesignNB 1.1.0
 
+- Fixed `gsNBCalendar()` to calibrate boundaries and enrollment at the information fractions projected for the requested dates. Separate spending times are preserved. Rounding and monitoring use the planned sequential information, and the paper examples have been updated (#64).
 
 # gsDesignNB 1.0.0
 

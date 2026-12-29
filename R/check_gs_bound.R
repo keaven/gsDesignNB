@@ -72,10 +72,12 @@ check_gs_bound <- function(
     ))
   }
 
+  # The fixed-design information precedes group sequential inflation.
+  max_info <- if (inherits(design, "gsNB")) design$n.I[design$k] else design$n.fix
+
   # Process each simulation separately
   process_sim <- function(sub_dt) {
     k_max <- max(sub_dt$analysis)
-    max_info <- design$n.fix
 
     cross_upper <- rep(FALSE, k_max)
     cross_lower <- rep(FALSE, k_max)
@@ -130,28 +132,8 @@ check_gs_bound <- function(
       # Handle final analysis logic
       if (k == k_max) current_timing[k] <- 1
 
-      # Update design bounds
-      # We need to recreate the design with the new timing
-      # We extract parameters from the original design
-      # Note: usTime is stored in gsNB objects (from my recent fix)
-      # If present, we might want to respect it, BUT the vignette logic
-      # explicitly overwrites timing based on information fraction.
-      # Standard error spending usually adapts to information.
-      # If usTime was used, gsDesign usually ignores timing?
-      # Wait, if usTime is provided, gsDesign uses it for spending.
-      # If we want to use Information Fraction spending (Lan-DeMets), we should NOT pass usTime?
-      # The vignette recalculates bounds:
-      # gsDesign(..., timing = current_timing, ...)
-      # It passes usTime too!
-      # If usTime is passed, gsDesign uses usTime for spending calculation.
-      # So changing `timing` (information fraction) only affects the drift/B-value scaling?
-      # Actually, boundaries depend on Information Fraction for covariance.
-      # Spending depends on Spending Function argument `t`.
-      # If `usTime` is provided, `t = usTime`. If not, `t = timing`.
-
-      # To follow vignette logic:
-
-      # It passes `usTime` AND `timing`.
+      # Observed information determines covariance. Explicit spending
+      # times, when supplied, still determine the error spent.
       # Use tryCatch to handle edge cases where spending function can't
       # achieve target beta with the observed information fraction.
       gs_args <- list(
@@ -180,6 +162,10 @@ check_gs_bound <- function(
       if (!is.null(design$testLower)) gs_args$testLower <- design$testLower
       if (!is.null(design$testHarm)) gs_args$testHarm <- design$testHarm
 
+      if (inherits(design, "gsNB")) {
+        gs_args$n.fix <- gs_args$timing <- NULL
+        gs_args$n.I <- current_timing * max_info
+      }
       temp_gs <- tryCatch(
         do.call(gsDesign::gsDesign, gs_args),
         error = function(e) {

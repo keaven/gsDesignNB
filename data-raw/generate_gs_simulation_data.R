@@ -33,9 +33,13 @@ gs_nb_calendar <- gsNBCalendar(
   sfl = sfHSD, # HSD spending for lower bound
   sflpar = -8, # Conservative futility bound
   usTime = c(.1, .18, 1), # Upper spending timing
-  lsTime = NULL, # Spending based on information
-
+  lsTime = NULL # Spending based on information
 )
+# Only futility follows the information fractions in this example.
+expected_beta <- sfHSD(gs_nb_calendar$beta, gs_nb_calendar$timing, -8)$spend
+if (max(abs(cumsum(gs_nb_calendar$lower$spend) - expected_beta)) > 1e-6) {
+  stop("Install gsDesignNB with calendar-time calibration (#64) before regenerating results.")
+}
 gs_nb <- gsDesignNB::toInteger(gs_nb_calendar)
 cat("  n per arm:", gs_nb$n1[gs_nb$k], "\n")
 cat("  IF:", gs_nb$timing, "\n")

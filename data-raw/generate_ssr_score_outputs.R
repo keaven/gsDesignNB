@@ -2,13 +2,13 @@
 #
 # This script mirrors the SSR simulation-study vignette, but runs outside
 # pkgdown so future workers can use the installed package namespace directly.
-# It checkpoints scenario and chunk output under /tmp by default, then writes
-# the compact cache consumed by vignettes/ssr-simulation-study.Rmd.
+# It checkpoints scenario and chunk output in a temporary directory, then
+# writes the raw results for vignettes/ssr-simulation-study.Rmd to summarize.
 #
-# Example:
-#   Rscript data-raw/generate_ssr_score_outputs.R
-#   GSDESIGNNB_PRODUCTION_SSR=true GSDESIGNNB_FORCE_SSR_SIM=true \
-#     Rscript data-raw/generate_ssr_score_outputs.R
+# Install the current package, then run both commands from the repository root.
+#   GSDESIGNNB_PRODUCTION_SSR=true Rscript data-raw/generate_ssr_score_outputs.R
+#   GSDESIGNNB_SAVE_SSR_OUTPUTS=true Rscript -e \
+#     'litedown::fuse("vignettes/ssr-simulation-study.Rmd", output = "vignettes/ssr-simulation-study.html")'
 
 suppressPackageStartupMessages({
   library(gsDesignNB)
@@ -50,12 +50,6 @@ cache_dir <- Sys.getenv(
   "GSDESIGNNB_SSR_CACHE_DIR",
   file.path(tempdir(), "gsDesignNB_ssr_score_cache")
 )
-dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
-cached_scenarios_at_start <- sum(file.exists(file.path(
-  cache_dir,
-  sprintf("scenario_%03d.rds", seq_len(90L))
-)))
-
 extdata_dir <- file.path(project_root, "inst", "extdata")
 dir.create(extdata_dir, recursive = TRUE, showWarnings = FALSE)
 output_path <- file.path(extdata_dir, "ssr_sim_vignette_outputs_score.rds")
@@ -91,10 +85,26 @@ gs_plan <- design_plan |>
     sfu = sfHSD, sfupar = -2,
     sfl = sfCauchy, sflpar = c(0.4, 0.75, 0.56, 0.63),
     analysis_times = analysis_times_plan
-  ) |>
-  gsDesignNB::toInteger()
+  )
+
+# Check before rounding, which can hide a mismatch in the original design.
+if (max(abs(cumsum(gs_plan$upper$spend) - sfHSD(alpha_plan, gs_plan$timing, -2)$spend)) > 1e-6) {
+  stop("Install gsDesignNB with calendar-time calibration (#64) before regenerating results.")
+}
+gs_plan <- gsDesignNB::toInteger(gs_plan)
 
 n_planned <- gs_plan$n_total[gs_plan$k]
+# Keep pre-#64 scenarios and chunks separate, including resumed runs.
+cache_dir <- file.path(cache_dir, paste(
+  "calendar-if", n_planned, chunk_size, production, n_sims_initial,
+  n_sims_production_power, n_sims_production_type1, n_sims_production_rr_gt1,
+  sep = "-"
+))
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+cached_scenarios_at_start <- sum(file.exists(file.path(
+  cache_dir, sprintf("scenario_%03d.rds", seq_len(90L))
+)))
+
 planned_timing <- gs_plan$timing
 n_max <- 2 * n_planned
 min_if_futility <- 0.3
@@ -242,7 +252,7 @@ run_null_type1 <- function(test_label, test_type_x, null_n) {
   cache_path <- file.path(extdata_dir, paste0("ssr_type1_null_alpha025_", key, ".rds"))
   if (!force_type1 && file.exists(cache_path)) {
     cr <- readRDS(cache_path)
-    if (isTRUE(as.integer(cr$null_nonbinding_n) == as.integer(null_n))) {
+    if (isTRUE(cr$n_planned == n_planned) && isTRUE(cr$null_nonbinding_n == null_n)) {
       return(list(summary = as.data.table(cr$summary), runtime_seconds = cr$runtime_seconds))
     }
   }
@@ -319,6 +329,7 @@ run_null_type1 <- function(test_label, test_type_x, null_n) {
       summary = as.data.frame(sm),
       runtime_seconds = rt,
       null_nonbinding_n = null_n,
+      n_planned = n_planned,
       alpha_design = alpha_plan,
       test_type = test_type_x,
       generated_at = as.character(Sys.time())
@@ -405,6 +416,8 @@ saveRDS(
     generated_at = as.character(Sys.time()),
     settings = list(
       analysis_test_type = analysis_test_type,
+      n_planned = n_planned,
+      n_max = n_max,
       n_sims_initial = n_sims_initial,
       n_sims_production_power = n_sims_production_power,
       n_sims_production_type1 = n_sims_production_type1,

@@ -129,7 +129,9 @@ run_interim_skip_study <- function(args) {
             all(metrics %in% c("info_blinded_ml", "info_unblinded_ml")),
             length(max_sims) == 1L, !is.na(max_sims), max_sims >= 1,
             is.infinite(max_sims) || max_sims == floor(max_sims))
-  source_files <- c("R/gsNBPower.R", "R/check_gs_bound.R", "R/sim_gs_nbinom.R",
+  source_files <- c("R/gsNBCalendar.R", "R/sample_size_nbinom.R",
+                    "inst/extdata/gs_simulation_results.rds",
+                    "R/gsNBPower.R", "R/check_gs_bound.R", "R/sim_gs_nbinom.R",
                     "R/blinded_ssr.R", "R/get_cut_date.R", "data-raw/gs_strategy_study.R")
   source_signature <- tools::md5sum(source_files)
   evaluation_signature <- tools::md5sum("data-raw/evaluate_interim_skip.R")

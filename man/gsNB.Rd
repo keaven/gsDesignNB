@@ -101,9 +101,11 @@ as \code{NA}.}
 \item{r}{Integer controlling grid size for numerical integration.
 Default is 18.}
 
-\item{usTime}{Spending time for upper bound (optional).}
+\item{usTime}{Optional upper spending times. Defaults to the planned
+information fractions.}
 
-\item{lsTime}{Spending time for lower bound (optional).}
+\item{lsTime}{Optional lower spending times. Defaults to the planned
+information fractions.}
 }
 \value{
 An object of class \code{gsNB} which inherits from \code{gsDesign}
