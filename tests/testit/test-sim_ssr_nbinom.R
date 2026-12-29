@@ -598,6 +598,22 @@ assert("sim_ssr_nbinom with adapt parameters triggers adaptation checks", {
   ("ia2_adapt_cut_time" %in% names(tr))
 })
 
+assert(".ssr_dynamic_bounds retains efficacy without a futility boundary", {
+  design <- toInteger(gsNB(setup_ssr_args()$design$nb_design, test.type = 1))
+  for (i in seq_len(design$k)) {
+    bounds <- .ssr_dynamic_bounds(
+      analysis_index = i,
+      n_analyses = design$k,
+      observed_if = design$timing,
+      planned_timing = design$timing,
+      target_info = design$n.I[design$k],
+      design = design
+    )
+    (all.equal(bounds$upper_bound, design$upper$bound[i], tolerance = 1e-6))
+    (identical(bounds$lower_bound, NA_real_))
+  }
+})
+
 assert(".ssr_dynamic_bounds handles non-monotone timing", {
   design <- gsDesign::gsDesign(k = 3, test.type = 4, n.fix = 100,
                                 timing = c(0.33, 0.67, 1))
