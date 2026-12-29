@@ -1094,7 +1094,7 @@ summarize_ssr_sim <- function(x, by = "strategy") {
 
   list(
     upper_bound = gs_updated$upper$bound[analysis_index],
-    lower_bound = gs_updated$lower$bound[analysis_index]
+    lower_bound = if (is.null(gs_updated$lower$bound)) NA_real_ else gs_updated$lower$bound[analysis_index]
   )
 }
 

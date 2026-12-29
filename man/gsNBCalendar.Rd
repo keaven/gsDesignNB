@@ -95,13 +95,15 @@ as \code{NA}.}
 \item{r}{Integer controlling grid size for numerical integration.
 Default is 18.}
 
-\item{usTime}{Spending time for upper bound (optional).}
+\item{usTime}{Optional upper spending times. Defaults to the planned
+information fractions.}
 
-\item{lsTime}{Spending time for lower bound (optional).}
+\item{lsTime}{Optional lower spending times. Defaults to the planned
+information fractions.}
 
-\item{analysis_times}{Vector of calendar times for each analysis.
-Must have length k. These times are stored in the \code{T}
-element and displayed by \code{\link[gsDesign:gsBoundSummary]{gsDesign::gsBoundSummary()}}. Required.}
+\item{analysis_times}{Required vector of \code{k} positive, strictly increasing
+calendar times. Expected information must increase at each analysis.
+Stored in \code{T} and displayed by \code{\link[gsDesign:gsBoundSummary]{gsDesign::gsBoundSummary()}}.}
 }
 \value{
 An object of class \code{gsNB} which inherits from \code{gsDesign}
@@ -136,6 +138,14 @@ at each analysis.
 Creates a group sequential design for negative binomial outcomes based on
 sample size calculations from \code{\link[=sample_size_nbinom]{sample_size_nbinom()}} and specified calendar
 analysis times. Use \code{\link[=gsNB]{gsNB()}} to plan analyses by expected information fractions.
+}
+\details{
+For each calendar cut, project the inverse variance of the log rate ratio
+under the specified accrual and follow-up model. The ratio of each projection
+to the last determines the correlations used by \code{\link[gsDesign:gsDesign]{gsDesign::gsDesign()}}.
+Separate spending times change the spending schedule only. Scale all accrual
+rates together to reach the required maximum information at the last cut,
+even if it differs from the fixed design's trial duration.
 }
 \examples{
 # First create a sample size calculation

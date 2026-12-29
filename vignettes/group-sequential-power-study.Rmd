@@ -54,6 +54,7 @@ study <- if (nzchar(study_path)) readRDS(study_path) else NULL
 has_study <- !is.null(study)
 has_coverage <- has_study && !is.null(study$coverage)
 has_summary <- has_study && !is.null(study$summary)
+old_calendar <- has_study && !"R/gsNBCalendar.R" %in% names(study$source_signature)
 ```
 
 ```{r, echo=FALSE}
@@ -68,9 +69,19 @@ if (has_study) {
 }
 ```
 
+```{r, eval=old_calendar, echo=FALSE}
+litedown::raw_text(paste(
+  "**Archived calibration.** This snapshot predates the calendar timing correction.",
+  "The revised enrollment targets for the front-loaded calendar scenarios",
+  "are 588 instead of 584 at the low rate and 120 instead of 118 at the high rate.",
+  "The futility design now requires 378 instead of 376.",
+  "The saved results describe the original plans."
+))
+```
+
 ```{r, eval=has_coverage, echo=FALSE}
 lt::lt(study$coverage) |>
-  lt::lt_header(title = "Completed current-source cells versus the full planned study")
+  lt::lt_header(title = "Completed cells in the saved monitoring study")
 litedown::raw_text(sprintf(
   "Excluded incompatible or non-production checkpoints: %s.", study$excluded_checkpoints
 ))
@@ -168,8 +179,9 @@ Use `--max-sims=100` for a separately labeled smoke test, not calibration
 evidence. The full-replication report is written to
 `paper/gs-strategy-results/interim-skip/production/summary.md`.
 
-An initial full-replication reanalysis on November 9, 2026 used 20,000 null
-trials per fixed-calendar Tier A scenario with unblinded current information:
+The November 9, 2026 reanalysis used the original calendar calibration.
+It included 20,000 null trials per fixed-calendar Tier A scenario
+with unblinded current information.
 
 | Scenario | Trials with an actual skip | Skip rate | Flagged trials remaining |
 |:--|--:|--:|--:|

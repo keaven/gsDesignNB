@@ -37,6 +37,7 @@ summarize_spending_thresholds <- function(result, thresholds = c(0.95, 1)) {
 checkpoint_dir <- file.path("paper", "gs-strategy-results", "cells")
 paths <- list.files(checkpoint_dir, pattern = "\\.rds$", full.names = TRUE)
 source_signature <- tools::md5sum(c(
+  "R/gsNBCalendar.R", "R/sample_size_nbinom.R", "inst/extdata/gs_simulation_results.rds",
   "R/gsNBPower.R", "R/check_gs_bound.R", "R/sim_gs_nbinom.R",
   "R/blinded_ssr.R", "R/get_cut_date.R", "data-raw/gs_strategy_study.R"
 ))

@@ -63,14 +63,13 @@ reaches the planned fraction of the target, rather than at fixed calendar
 times. This ensures analyses occur at comparable information levels
 regardless of the true nuisance parameters.
 
-**Cache provenance.** The bundled production results predate the event-gap
-consistency update in `blinded_ssr()`. They describe the archived adaptive
-implementation, not recalibrated operating characteristics of the revised rule.
-The no-adaptation comparator is unaffected by that SSR update. Fresh adaptive
-production simulations are needed before the displayed power, null rejection,
-and sample-size summaries are attributed to the current implementation.
-The `group-sequential-power-study` article reports coverage and failure
-diagnostics for the separate current-source monitoring study.
+**Design and simulation history.** The original production study planned
+312 participants, with a cap of 624. It predates the calendar-time
+calibration correction in [#64](https://github.com/keaven/gsDesignNB/issues/64)
+and the event-gap update in `blinded_ssr()`. The revised plan below uses
+the information fractions at the scheduled dates when calculating the
+sample size. All three strategies, including no adaptation, require new
+simulations to evaluate this revised plan.
 
 ## Planned trial design
 
@@ -171,11 +170,8 @@ design_note <- paste0(
 
 ```
 
-The dedicated non-binding Type I section below uses this same $\alpha = 0.025$
-group sequential design twice: once with the Wald statistic and once with the
-score statistic. The power simulations use the score statistic throughout, so
-the power results should be read as score-test power after SSR rather than as
-Wald-test power.
+The non-binding Type I comparison evaluates both Wald and score tests
+at $\alpha = 0.025$. The power simulations use the score statistic throughout.
 
 The group sequential inflation factor is
 `{r} round(gs_inflation, 3)`, giving a planned sample size of
@@ -408,23 +404,26 @@ summary_source_path <- file.path(
 raw_precomputed_source_path <- file.path(
   project_root, "inst", "extdata", raw_precomputed_basename
 )
-precomputed_file <- system.file("extdata", summary_basename, package = "gsDesignNB")
-precomputed_kind <- "summary"
-if (precomputed_file == "" && file.exists(summary_source_path)) {
-  precomputed_file <- summary_source_path
-}
-if (precomputed_file == "") {
-  precomputed_file <- system.file("extdata", raw_precomputed_basename, package = "gsDesignNB")
-  precomputed_kind <- "raw"
-}
-if (precomputed_file == "" && file.exists(raw_precomputed_source_path)) {
-  precomputed_file <- raw_precomputed_source_path
-  precomputed_kind <- "raw"
-}
 force_rerun <- identical(Sys.getenv("GSDESIGNNB_FORCE_SSR_SIM"), "true")
-use_precomputed <- (!use_production) && !force_rerun && nzchar(precomputed_file)
 save_precomputed <- identical(Sys.getenv("GSDESIGNNB_SAVE_SSR_OUTPUTS"), "true")
 save_precomputed_path <- summary_source_path
+# Summarize the local generator output even when an installed summary exists.
+if (save_precomputed && !use_production && !force_rerun) {
+  if (!file.exists(raw_precomputed_source_path)) {
+    stop("Run data-raw/generate_ssr_score_outputs.R before saving the summary.")
+  }
+  precomputed_file <- raw_precomputed_source_path
+  precomputed_kind <- "raw"
+} else {
+  precomputed_file <- if (file.exists(summary_source_path)) summary_source_path else
+    system.file("extdata", summary_basename, package = "gsDesignNB")
+  precomputed_kind <- "summary"
+  if (!nzchar(precomputed_file) && file.exists(raw_precomputed_source_path)) {
+    precomputed_file <- raw_precomputed_source_path
+    precomputed_kind <- "raw"
+  }
+}
+use_precomputed <- !use_production && !force_rerun && nzchar(precomputed_file)
 # Re-run Type I (non-binding) sims even if RDS cache exists (see inst/extdata/ssr_type1_null_*.rds)
 force_type1_sim <- identical(Sys.getenv("GSDESIGNNB_FORCE_TYPE1_SIM"), "true")
 type1_cache_dir <- dirname(save_precomputed_path)
@@ -603,6 +602,9 @@ rows_for_runtime <- NA_integer_
 if (use_precomputed) {
   precomputed_outputs <- readRDS(precomputed_file)
   using_summary_cache <- isTRUE(!is.null(precomputed_outputs$summary_dt))
+  if (!using_summary_cache && !isTRUE(precomputed_outputs$settings$n_planned == n_planned)) {
+    stop("Raw results do not match the calendar plan. Regenerate with the current package.")
+  }
   sim_runtime_seconds <- precomputed_outputs$sim_runtime_seconds
   workers <- if (!is.null(precomputed_outputs$workers)) {
     as.integer(precomputed_outputs$workers)
@@ -690,6 +692,7 @@ bundle_type1_ok <- isTRUE(use_precomputed) &&
   all(c("Wald", "Score") %in% names(precomputed_outputs$null_nonbinding_by_test))
 
 if (bundle_type1_ok) {
+  null_nonbinding_n <- precomputed_outputs$null_nonbinding_n
   null_nonbinding_by_test[["Wald"]] <-
     as.data.table(precomputed_outputs$null_nonbinding_by_test[["Wald"]])
   null_nonbinding_by_test[["Score"]] <-
@@ -711,9 +714,8 @@ if (bundle_type1_ok) {
     loaded <- FALSE
     if (!force_type1_sim && file.exists(cache_path)) {
       cr <- tryCatch(readRDS(cache_path), error = function(e) NULL)
-      same_n <- is.list(cr) && isTRUE(
-        as.integer(cr$null_nonbinding_n) == as.integer(null_nonbinding_n)
-      )
+      same_n <- is.list(cr) && isTRUE(cr$n_planned == n_planned) &&
+        isTRUE(cr$null_nonbinding_n == null_nonbinding_n)
       if (same_n) {
         null_nonbinding_by_test[[td$label]] <- as.data.table(cr$summary)
         null_nonbinding_runtime_by_test[[td$label]] <- cr$runtime_seconds
@@ -734,6 +736,7 @@ if (bundle_type1_ok) {
           summary = as.data.frame(sm),
           runtime_seconds = rt,
           null_nonbinding_n = null_nonbinding_n,
+          n_planned = n_planned,
           alpha_design = td$alpha_plan,
           test_type = td$test_type,
           generated_at = as.character(Sys.time())
@@ -759,6 +762,24 @@ cat("k scenarios:", paste(null_k_scenarios, collapse = ", "), "\n")
 
 ## Results
 
+```{r study-labels, include=FALSE}
+# The archived production summary records enrollment only in its design note.
+study_settings <- precomputed_outputs$settings
+study_n <- if (use_precomputed) study_settings$n_planned else n_planned
+if (is.null(study_n) && using_summary_cache &&
+    isTRUE(grepl("planned N=312,", study_settings$design_note, fixed = TRUE))) {
+  study_n <- 312
+}
+if (length(study_n) != 1L) stop("The study's planned sample size is missing.")
+study_cap <- if (is.null(study_settings$n_max)) 2 * study_n else study_settings$n_max
+study_label <- if (study_n == n_planned) "Study" else "Archived study"
+study_note <- sprintf("%s (planned N = %d, cap = %d)", study_label, study_n, study_cap)
+```
+
+**`{r} study_note`.** The results below describe the enrollment and
+adaptation limits used in the simulations. The current design above
+plans `{r} n_planned` participants, with a cap of `{r} n_max`.
+
 ```{r summarize}
 if (using_summary_cache) {
   dt <- NULL
@@ -782,6 +803,9 @@ if (using_summary_cache) {
 ```{r save_precomputed_outputs, eval=save_precomputed}
 if (is.null(dt)) {
   stop("Saving precomputed summaries requires a fresh or raw trial-level run.")
+}
+if (nrow(summary_dt) != 3L * nrow(scenarios)) {
+  stop("Use the full scenario grid with all three strategies before replacing the summary.")
 }
 
 power_avg <- dt[rr_true < 1.0, .(
@@ -884,8 +908,10 @@ saveRDS(
     null_nonbinding_runtime_seconds = null_nonbinding_runtime_seconds,
     null_nonbinding_runtime_by_test = null_nonbinding_runtime_by_test,
     generated_at = as.character(Sys.time()),
-    settings = list(
+    settings = if (use_precomputed) study_settings else list(
       analysis_test_type = analysis_test_type,
+      n_planned = n_planned,
+      n_max = n_max,
       n_sims_initial = n_sims_initial,
       n_sims_production_power = n_sims_production_power,
       n_sims_production_type1 = n_sims_production_type1,
@@ -921,7 +947,7 @@ runtime_df |>
   lt() |>
   lt_header(
     title = "Simulation Runtime",
-    subtitle = "Use precomputed summaries to avoid rerunning on pkgdown/CI/CRAN builds"
+    subtitle = study_note
   )
 ```
 
@@ -945,10 +971,11 @@ if (is.finite(min_power_reps) && min_power_reps < 1000) {
 }
 ```
 
-```{r null_nonbinding_summary, results='asis'}
+### Type I error under the null rate ratio
+
+```{r null_nonbinding_summary}
 # Same nominal one-sided alpha = 0.025 design; compare Wald and score tests.
-for (test_label in c("Wald", "Score")) {
-  cat("\n\n### Type I error table: ", test_label, " test, alpha = 0.025\n\n", sep = "")
+null_table <- function(test_label) {
   null_df <- as.data.frame(null_nonbinding_by_test[[test_label]])
   if (!"k_true" %in% names(null_df)) null_df$k_true <- NA_real_
   rt_min <- null_nonbinding_runtime_by_test[[test_label]]
@@ -965,12 +992,12 @@ for (test_label in c("Wald", "Score")) {
       `SSR applied (%)` = round(100 * adapted_rate, 1)
     )
 
-  tab <- null_display |>
+  null_display |>
     lt() |>
     lt_header(
       title = paste0("Type I Error Under RR = 1.0: ", test_label, " Test"),
       subtitle = paste0(
-        "Nominal one-sided alpha: 0.025 | ",
+        study_note, " | Nominal one-sided alpha 0.025 | ",
         "Replications per k: ", null_nonbinding_n,
         " | ", null_nonbinding_mode_by_test[[test_label]],
         " | Runtime: ", rt_str
@@ -990,8 +1017,9 @@ for (test_label in c("Wald", "Score")) {
         "Power results elsewhere use the score test."
       )
     )
-  print(tab)
 }
+null_table("Wald")
+null_table("Score")
 ```
 
 ### Starting sample-size sensitivity
@@ -1108,7 +1136,7 @@ ggplot(power_avg, aes(x = rr_true, y = power,
   scale_x_continuous(breaks = seq(0.5, 0.9, 0.1)) +
   labs(
     title = "Power by Rate Ratio and SSR Strategy",
-    subtitle = paste("Averaged across nuisance scenarios |", design_note),
+    subtitle = paste("Averaged across nuisance scenarios |", study_note),
     x = "True Rate Ratio", y = "Power",
     color = "Strategy", linetype = "Strategy"
   ) +
@@ -1138,7 +1166,7 @@ ggplot(power_rr_plan,
   labs(
     title = sprintf("Power at Planned RR (%.1f) by Nuisance Scenario", rr_plan),
     subtitle = paste("Dashed line = target power", scales::percent(power_plan),
-                     "|", design_note),
+                     "|", study_note),
     x = expression(lambda[1]~(true)), y = "Power",
     color = "Strategy", shape = "Strategy"
   ) +
@@ -1197,7 +1225,7 @@ for (rr_val in rr_values) {
     scale_y_continuous(breaks = seq(0, 1, 0.2), labels = scales::percent_format()) +
     labs(
       title = sprintf("Trial Outcomes by Analysis Stage (RR = %s)", rr_val),
-      subtitle = design_note,
+      subtitle = study_note,
       x = "Strategy", y = "Probability", fill = "Outcome"
     ) +
     theme_minimal(base_size = 12) +
@@ -1254,19 +1282,19 @@ for (rr_val in rr_values) {
       linewidth = 0.7,
       size = 1.8
     ) +
-    geom_hline(yintercept = n_planned, linetype = "dashed", alpha = 0.5) +
-    geom_hline(yintercept = n_max, linetype = "dotted", color = "red",
+    geom_hline(yintercept = study_n, linetype = "dashed", alpha = 0.5) +
+    geom_hline(yintercept = study_cap, linetype = "dotted", color = "red",
                alpha = 0.5) +
     scale_color_manual(
       values = c("Unblinded SSR" = "#084594", "Blinded SSR" = "#9ecae1"),
       breaks = c("Unblinded SSR", "Blinded SSR")
     ) +
     facet_grid(k_label ~ lambda1_label) +
-    scale_y_continuous(breaks = seq(0, n_max + 50, 50)) +
+    scale_y_continuous(breaks = seq(0, study_cap + 50, 50)) +
     labs(
       title = sprintf("Adapted Sample Size at RR = %s", rr_val),
-      subtitle = sprintf("Point = median, thick range = IQR, thin range = 5th-95th percentile | Dashed=planned N (%d), Red dotted=cap (%d) | %s",
-                          n_planned, n_max, design_note),
+      subtitle = paste(study_note, "| Dashed line at planned N, dotted line at cap",
+                       "\nMedian with interquartile and 5th–95th percentile ranges"),
       x = "Accrual Rate (pts/month)", y = "Adapted N",
       color = "Strategy", shape = "Strategy"
     ) +
@@ -1302,13 +1330,13 @@ for (rr_val in rr_values) {
     aes(x = factor(accrual_true), y = mean_n,
         fill = strategy)) +
     geom_col(position = position_dodge(width = 0.7), width = 0.6, alpha = 0.85) +
-    geom_hline(yintercept = n_planned, linetype = "dashed", alpha = 0.5) +
+    geom_hline(yintercept = study_n, linetype = "dashed", alpha = 0.5) +
     facet_grid(k_label ~ lambda1_label) +
     labs(
       title = sprintf("Expected Sample Size at Study Stop (RR = %s)", rr_val),
       subtitle = paste("Dashed = planned N;",
         "interim stops count enrollment through cutoff + 2 months |",
-        design_note),
+        study_note),
       x = "Accrual rate (pts/mo)", y = "Mean sample size", fill = "Strategy"
     ) +
     theme_minimal(base_size = 12) +
@@ -1384,7 +1412,7 @@ ggplot(time_summary,
   scale_color_manual(values = c("0.5" = "#6BAED6", "1" = "#2171B5")) +
   labs(
     title = "Calendar Time Distribution Summary by Analysis (RR = 0.7, No adaptation)",
-    subtitle = paste("Dashed green = planned analysis time |", design_note),
+    subtitle = paste("Dashed green = planned analysis time |", study_note),
     x = "Accrual rate (pts/month)",
     y = "Calendar month",
     color = "k"
@@ -1451,7 +1479,7 @@ ggplot(if_summary,
   scale_color_manual(values = c("0.5" = "#6BAED6", "1" = "#2171B5")) +
   labs(
     title = "Information Fraction Distribution Summary by Analysis (RR = 0.7, No adaptation)",
-    subtitle = paste("Dashed green = planned information fraction |", design_note),
+    subtitle = paste("Dashed green = planned information fraction |", study_note),
     x = "Accrual rate (pts/month)",
     y = "Information fraction (%)",
     color = "k"

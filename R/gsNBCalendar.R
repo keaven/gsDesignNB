@@ -52,11 +52,21 @@
 #' @param tol Tolerance for convergence. Default is 1e-06.
 #' @param r Integer controlling grid size for numerical integration.
 #'   Default is 18.
-#' @param usTime Spending time for upper bound (optional).
-#' @param lsTime Spending time for lower bound (optional).
-#' @param analysis_times Vector of calendar times for each analysis.
-#'   Must have length k. These times are stored in the `T`
-#'   element and displayed by [gsDesign::gsBoundSummary()]. Required.
+#' @param usTime Optional upper spending times. Defaults to the planned
+#'   information fractions.
+#' @param lsTime Optional lower spending times. Defaults to the planned
+#'   information fractions.
+#' @param analysis_times Required vector of `k` positive, strictly increasing
+#'   calendar times. Expected information must increase at each analysis.
+#'   Stored in `T` and displayed by [gsDesign::gsBoundSummary()].
+#'
+#' @details
+#' For each calendar cut, project the inverse variance of the log rate ratio
+#' under the specified accrual and follow-up model. The ratio of each projection
+#' to the last determines the correlations used by [gsDesign::gsDesign()].
+#' Separate spending times change the spending schedule only. Scale all accrual
+#' rates together to reach the required maximum information at the last cut,
+#' even if it differs from the fixed design's trial duration.
 #'
 #' @return An object of class `gsNB` which inherits from `gsDesign`
 #'   and `sample_size_nbinom_result`. 
@@ -218,6 +228,52 @@ gsNB <- function(
   )
 }
 
+# Project each date once at the fixed design's accrual rates. The same
+# projections support calibration, integer rounding and alternative final dates.
+.gs_nb_project <- function(x, dates, ratio = x$inputs$ratio) {
+  assumptions <- x$inputs
+  assumptions$power <- assumptions$trial_duration <- NULL
+  assumptions$accrual_rate <- x$accrual_rate
+  assumptions$ratio <- ratio
+  cuts <- lapply(dates, .gs_nb_expectation, assumptions = assumptions)
+  extract <- function(name) vapply(cuts, function(z) z[[name]][1], numeric(1),
+                                   USE.NAMES = FALSE)
+  info <- 1 / extract("variance")
+  if (any(!is.finite(info)) || any(info <= 0) || any(diff(info) <= 0)) {
+    stop("Expected information must be positive, finite, and strictly increasing.",
+         call. = FALSE)
+  }
+  list(
+    info = info, n_total = extract("n_total"), events1 = extract("events_n1"),
+    events2 = extract("events_n2"), exposure = extract("exposure"),
+    exposure_at_risk1 = extract("exposure_at_risk_n1"),
+    exposure_at_risk2 = extract("exposure_at_risk_n2")
+  )
+}
+
+# Event totals and information scale with enrollment. Per-person exposures
+# and information fractions are invariant to proportional changes in accrual.
+.gs_nb_scale <- function(design, plan, scale, ratio, rounded = FALSE) {
+  n <- plan$n_total * scale
+  if (rounded) {
+    # Keep whole counts exact for simulation, including post-accrual interims.
+    whole <- abs(n - round(n)) <= sqrt(.Machine$double.eps) * pmax(1, abs(n))
+    n[whole] <- round(n[whole])
+  }
+  design$ratio <- ratio
+  design$n_total <- n
+  design$n1 <- n / (1 + ratio)
+  design$n2 <- n * ratio / (1 + ratio)
+  design$events1 <- plan$events1 * scale
+  design$events2 <- plan$events2 * scale
+  design$events <- design$events1 + design$events2
+  design$exposure <- plan$exposure
+  design$exposure_at_risk1 <- plan$exposure_at_risk1
+  design$exposure_at_risk2 <- plan$exposure_at_risk2
+  design$variance <- 1 / design$n.I
+  design
+}
+
 .gsNB <- function(
   x,
   k = 3,
@@ -243,18 +299,24 @@ gsNB <- function(
   timing = 0,
   information_timing = FALSE
 ) {
-  # Validate input
-
   if (!inherits(x, "sample_size_nbinom_result")) {
     stop("x must be an object of class 'sample_size_nbinom_result'")
   }
 
-  if (!information_timing && is.null(analysis_times)) {
-    stop("analysis_times must be provided", call. = FALSE)
-  }
-
-  if (!information_timing && length(analysis_times) != k) {
-    stop("analysis_times must have length k (", k, ")")
+  if (!information_timing) {
+    if (is.null(analysis_times)) {
+      stop("analysis_times must be provided", call. = FALSE)
+    }
+    if (length(analysis_times) != k) {
+      stop("analysis_times must have length k (", k, ")", call. = FALSE)
+    }
+    if (!is.numeric(analysis_times) || any(!is.finite(analysis_times)) ||
+        any(analysis_times <= 0) || any(diff(analysis_times) <= 0)) {
+      stop("analysis_times must be positive, finite, and strictly increasing.",
+           call. = FALSE)
+    }
+    plan <- .gs_nb_project(x, analysis_times)
+    timing <- plan$info / plan$info[k]
   }
 
   # For NB, the test statistic is based on log(lambda2/lambda1)
@@ -268,9 +330,7 @@ gsNB <- function(
   # This is used as n.fix so that gs$n.I represents actual statistical information
   info_fixed <- 1 / x$variance
 
-  # Build the argument list for gsDesign::gsDesign(), conditionally including
-  # parameters introduced in newer gsDesign releases so older installations can
-  # still use non-harm-bound designs.
+  # Information fractions govern covariance even with separate spending times.
   gs_args <- list(
     k = k,
     timing = if (is.null(timing)) 0 else timing,
@@ -332,90 +392,14 @@ gsNB <- function(
       }, numeric(1)),
       final_time
     )
+    plan <- .gs_nb_project(x, analysis_times)
   }
 
-  # Calculate sample sizes per analysis based on information fraction
-  # gs$n.I contains the statistical information at each analysis
-  # Scale to get sample sizes using the relationship: info / info_fixed = n / n_fixed
-  
-  # Inflate accrual rate to match the max information required by the group sequential design
-  inflation_factor <- utils::tail(gs$n.I, 1) / info_fixed
-  # Use the computed accrual rate from the fixed design (which might be scaled)
-  # and inflate it further.
-  # Note: x$accrual_rate is the rate used in the fixed design calculation.
-  base_accrual_rate <- x$accrual_rate
-  new_accrual_rate <- base_accrual_rate * inflation_factor
-  
-  # Calculate expected enrollment and information at each analysis time
-  n_total_at_analysis <- numeric(k)
-  info_at_analysis <- numeric(k)
-  events_at_analysis <- numeric(k)
-  events1_at_analysis <- numeric(k)
-  events2_at_analysis <- numeric(k)
-  exposure_at_analysis <- numeric(k)
-  exposure_at_risk1_at_analysis <- numeric(k)
-  exposure_at_risk2_at_analysis <- numeric(k)
-  variance_at_analysis <- numeric(k)
-  
-  for (i in 1:k) {
-    # We use sample_size_nbinom to calculate the properties at time t
-    # We pass power = NULL to force calculation based on accrual/duration
-    # sample_size_nbinom will handle truncation of accrual if analysis_times[i] < total accrual duration
-    res_i <- sample_size_nbinom(
-      lambda1 = x$inputs$lambda1,
-      lambda2 = x$inputs$lambda2,
-      rr0 = x$inputs$rr0,
-      dispersion = x$inputs$dispersion,
-      power = NULL, # Calculate based on fixed N/duration
-      alpha = x$inputs$alpha,
-      sided = x$inputs$sided,
-      ratio = x$inputs$ratio,
-      accrual_rate = new_accrual_rate,
-      accrual_duration = x$inputs$accrual_duration,
-      trial_duration = analysis_times[i],
-      dropout_rate = x$inputs$dropout_rate,
-      max_followup = x$inputs$max_followup,
-      event_gap = x$inputs$event_gap
-    )
-    
-    n_total_at_analysis[i] <- res_i$n_total
-    info_at_analysis[i] <- 1 / res_i$variance
-    events_at_analysis[i] <- res_i$total_events
-    events1_at_analysis[i] <- res_i$events_n1
-    events2_at_analysis[i] <- res_i$events_n2
-    exposure_at_analysis[i] <- res_i$exposure[1]
-    exposure_at_risk1_at_analysis[i] <- res_i$exposure_at_risk_n1
-    exposure_at_risk2_at_analysis[i] <- res_i$exposure_at_risk_n2
-    variance_at_analysis[i] <- res_i$variance
-  }
-
-  # Update the gsDesign object with the actual information and timing
-  gs$n.I <- info_at_analysis
-  gs$timing <- info_at_analysis / utils::tail(info_at_analysis, 1)
-  
-  # Per-group sample sizes
-  ratio <- x$inputs$ratio
-  n1_at_analysis <- n_total_at_analysis / (1 + ratio)
-  n2_at_analysis <- n_total_at_analysis * ratio / (1 + ratio)
-
-  # Build result object
-
-  # Start with the gsDesign object
-  result <- gs
-
-  # Add negative binomial specific components
+  # The fixed design may have separately rounded arm sizes or a different
+  # final date. Anchor the scale to the projection at the actual final cut.
+  scale <- gs$n.I[k] / plan$info[k]
+  result <- .gs_nb_scale(gs, plan, scale, x$inputs$ratio)
   result$nb_design <- x
-  result$n1 <- n1_at_analysis
-  result$n2 <- n2_at_analysis
-  result$n_total <- n_total_at_analysis
-  result$events <- events_at_analysis
-  result$events1 <- events1_at_analysis
-  result$events2 <- events2_at_analysis
-  result$exposure <- exposure_at_analysis
-  result$exposure_at_risk1 <- exposure_at_risk1_at_analysis
-  result$exposure_at_risk2 <- exposure_at_risk2_at_analysis
-  result$variance <- variance_at_analysis
-  result$ratio <- ratio
   result$usTime <- usTime
   result$lsTime <- lsTime
   result$T <- analysis_times
@@ -757,73 +741,11 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
   }
 
   if (!is.null(x$T)) {
-    nb <- x$nb_design
-
-    accrual_duration <- nb$accrual_duration
-    info_fixed <- 1 / nb$variance
-    information_scale <- x$n.I[k] / info_fixed
-    rounding_scale <- n_total_final / x$n_total[k]
-    new_accrual_rate <- nb$accrual_rate * information_scale * rounding_scale
-
-    n_total_new <- numeric(k)
-    info_at_analyses <- numeric(k)
-    events_at_analyses <- numeric(k)
-    events1_at_analyses <- numeric(k)
-    events2_at_analyses <- numeric(k)
-    exposure_at_analyses <- numeric(k)
-    exposure_at_risk1_at_analyses <- numeric(k)
-    exposure_at_risk2_at_analyses <- numeric(k)
-    variance_at_analyses <- numeric(k)
-
-    for (i in seq_len(k)) {
-      res_i <- sample_size_nbinom(
-        lambda1 = nb$inputs$lambda1,
-        lambda2 = nb$inputs$lambda2,
-        rr0 = nb$inputs$rr0,
-        dispersion = nb$inputs$dispersion,
-        power = NULL,
-        alpha = nb$inputs$alpha,
-        sided = nb$inputs$sided,
-        ratio = ratio,
-        accrual_rate = new_accrual_rate,
-        accrual_duration = accrual_duration,
-        trial_duration = x$T[i],
-        dropout_rate = nb$inputs$dropout_rate,
-        max_followup = nb$inputs$max_followup,
-        event_gap = nb$inputs$event_gap
-      )
-
-      n_total_new[i] <- res_i$n_total
-      info_at_analyses[i] <- 1 / res_i$variance
-      events_at_analyses[i] <- res_i$total_events
-      events1_at_analyses[i] <- res_i$events_n1
-      events2_at_analyses[i] <- res_i$events_n2
-      exposure_at_analyses[i] <- res_i$exposure[1]
-      exposure_at_risk1_at_analyses[i] <- res_i$exposure_at_risk_n1
-      exposure_at_risk2_at_analyses[i] <- res_i$exposure_at_risk_n2
-      variance_at_analyses[i] <- res_i$variance
-    }
-
-    # Rescaled accrual reproduces whole-number totals (the rounded final
-    # sample size, and interims after enrollment ends) only up to
-    # floating-point error; store them exactly so they can be used as counts.
-    whole <- abs(n_total_new - round(n_total_new)) <=
-      sqrt(.Machine$double.eps) * pmax(1, abs(n_total_new))
-    n_total_new[whole] <- round(n_total_new[whole])
-
-    result$n_total <- n_total_new
-    result$n1 <- n_total_new / (1 + ratio)
-    result$n2 <- n_total_new * ratio / (1 + ratio)
-    result$events <- events_at_analyses
-    result$events1 <- events1_at_analyses
-    result$events2 <- events2_at_analyses
-    result$exposure <- exposure_at_analyses
-    result$exposure_at_risk1 <- exposure_at_risk1_at_analyses
-    result$exposure_at_risk2 <- exposure_at_risk2_at_analyses
-    result$variance <- variance_at_analyses
-    result$n.I <- info_at_analyses
-    result$n.fix <- info_at_analyses[k]
-    result$timing <- info_at_analyses / info_at_analyses[k]
+    plan <- .gs_nb_project(x$nb_design, x$T, ratio)
+    scale <- n_total_final / plan$n_total[k]
+    result$n.I <- plan$info * scale
+    result$timing <- plan$info / plan$info[k]
+    result <- .gs_nb_scale(result, plan, scale, ratio, rounded = TRUE)
   } else {
     # If no calendar times, just scale n.I by the sample size increase
     # This assumes information is proportional to sample size (approx true)
@@ -839,17 +761,9 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
 
     scaling_factor <- n_total_final / x$n_total[k]
     result$n.I <- x$n.I * scaling_factor
-    result$n.fix <- result$n.I[k]
   }
 
-  # Update gsDesign object properties
-  # We need to update the gsDesign object to reflect the new n.I
-  # This is crucial for gsBoundSummary to work correctly
-
-  # Create a new gsDesign object with updated n.I
-  # We use the original parameters but new n.I
-
-  # Note: gsDesign() function recalculates bounds based on n.I
+  # Recompute probabilities and boundaries at the rounded information.
   gs_args <- list(
     k = k,
     test.type = x$test.type,
@@ -860,7 +774,6 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
     delta1 = x$delta1,
     delta0 = x$delta0,
     n.I = result$n.I,
-    maxn.IPlan = result$n.I[k],
     sfu = x$upper$sf,
     sfupar = x$upper$param,
     sfl = x$lower$sf,
@@ -881,6 +794,7 @@ toInteger.gsNB <- function(x, ratio = x$nb_design$inputs$ratio, roundUpFinal = T
   gs_updated <- do.call(gsDesign::gsDesign, gs_args)
 
   # Copy updated gsDesign slots to result
+  result$maxn.IPlan <- gs_updated$maxn.IPlan
   result$upper <- gs_updated$upper
   result$lower <- gs_updated$lower
   result$theta <- gs_updated$theta
@@ -981,7 +895,7 @@ update_gsNB <- function(design, observed_info, spending_time = NULL) {
   }
 
   # --- build timing vectors ---------------------------------------------------
-  max_info <- design$n.fix
+  max_info <- if (inherits(design, "gsNB")) design$n.I[design$k] else design$n.fix
 
   # Information fractions: observed for conducted analyses, planned for future
 
@@ -1035,6 +949,14 @@ update_gsNB <- function(design, observed_info, spending_time = NULL) {
   if (!is.null(design$testLower)) gs_args$testLower <- design$testLower
   if (!is.null(design$testHarm)) gs_args$testHarm <- design$testHarm
 
+  if (inherits(design, "gsNB")) {
+    # Monitoring uses the planned maximum, including any integer rounding.
+    gs_args$n.fix <- gs_args$timing <- NULL
+    gs_args$n.I <- timing * max_info
+    gs_args$maxn.IPlan <- max_info
+    gs_args$delta1 <- design$delta1
+    gs_args$delta0 <- design$delta0
+  }
   updated <- do.call(gsDesign::gsDesign, gs_args)
 
   # --- summary table ----------------------------------------------------------
@@ -1042,15 +964,21 @@ update_gsNB <- function(design, observed_info, spending_time = NULL) {
 
   # --- compact info table -----------------------------------------------------
   eff_spend <- cumsum(updated$upper$spend)
+  lower <- updated$lower$bound
   fut_spend <- cumsum(updated$lower$spend)
-  st <- if (!is.null(us_time)) us_time else timing
+  if (is.null(lower)) {
+    lower <- rep(NA_real_, design$k)
+    fut_spend <- rep(0, design$k)
+  }
+  st <- updated$upper$sTime
+  if (is.null(st)) st <- timing
 
   info_df <- data.frame(
     Analysis      = seq_len(design$k),
     IF            = round(timing, 4),
     spending_time = round(st, 4),
     upper_bound   = round(updated$upper$bound, 4),
-    lower_bound   = round(updated$lower$bound, 4),
+    lower_bound   = round(lower, 4),
     cum_upper_spend = round(eff_spend, 6),
     cum_lower_spend = round(fut_spend, 6)
   )

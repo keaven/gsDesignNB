@@ -49,7 +49,7 @@ worked_fixed <- gsDesignNB::sample_size_nbinom(
   test_type = "score"
 )
 
-worked_gs <- worked_fixed |>
+worked_plan <- worked_fixed |>
   gsDesignNB::gsNBCalendar(
     k = 3,
     test.type = 4,
@@ -59,8 +59,26 @@ worked_gs <- worked_fixed |>
     sfl = gsDesign::sfCauchy,
     sflpar = c(0.4, 0.75, 0.56, 0.63),
     analysis_times = c(9, 14, 24)
-  ) |>
-  gsDesignNB::toInteger()
+  )
+worked_gs <- gsDesignNB::toInteger(worked_plan)
+
+# Recover the same design from its fractions, and verify cumulative alpha
+# before and after rounding without credit for nonbinding futility.
+by_info <- gsDesignNB::gsNB(
+  worked_fixed, timing = worked_plan$timing, test.type = 4,
+  sfu = gsDesign::sfHSD, sfupar = -2,
+  sfl = gsDesign::sfCauchy, sflpar = c(0.4, 0.75, 0.56, 0.63)
+)
+stopifnot(max(abs(by_info$T - worked_plan$T)) < 1e-5,
+          max(abs(by_info$n_total - worked_plan$n_total)) < 1e-4,
+          worked_gs$n_total[3] == 326)
+for (d in list(worked_plan, worked_gs)) {
+  actual <- gsDesign::gsProbability(
+    k = 3, theta = 0, n.I = d$n.I, a = rep(-Inf, 3), b = d$upper$bound
+  )
+  target <- gsDesign::sfHSD(d$alpha, d$n.I / d$n.I[3], -2)$spend
+  stopifnot(max(abs(cumsum(actual$upper$prob) - target)) < 1e-6)
+}
 
 write_table(
   data.frame(
@@ -118,11 +136,6 @@ fail_rate <- data.frame(
   rate = c(0.6, 0.42),
   dispersion = c(0.4, 0.4)
 )
-dropout_rate <- data.frame(
-  treatment = c("Control", "Experimental"),
-  rate = c(0.05, 0.05),
-  duration = c(12, 12)
-)
 
 fixed_design <- gsDesignNB::sample_size_nbinom(
   lambda1 = 0.6,
@@ -139,17 +152,20 @@ fixed_design <- gsDesignNB::sample_size_nbinom(
 gs_design <- gsDesignNB::gsNBCalendar(
   fixed_design,
   k = 3,
-  test.type = 4,
+  test.type = 4, beta = 0.20,
   analysis_times = c(4, 8, 12)
-)
+) |>
+  gsDesignNB::toInteger()
+enroll_rate$rate <- gs_design$n_total[3] / enroll_rate$duration
+stopifnot(gs_design$n_total[3] == 198,
+          abs(gs_design$upper$bound[2] - 2.2307) < 5e-5)
 
 sim_gs <- gsDesignNB::sim_gs_nbinom(
   n_sims = 50,
   enroll_rate = enroll_rate,
   fail_rate = fail_rate,
-  dropout_rate = dropout_rate,
   max_followup = 6,
-  n_target = ceiling(utils::tail(gs_design$n_total, 1)),
+  n_target = gs_design$n_total[3],
   design = gs_design,
   cuts = lapply(gs_design$T, function(t) list(planned_calendar = t)),
   seed = 20260413
@@ -168,7 +184,6 @@ ssr_res <- gsDesignNB::sim_ssr_nbinom(
   n_sims = 50,
   enroll_rate = enroll_rate,
   fail_rate = fail_rate,
-  dropout_rate = dropout_rate,
   max_followup = 6,
   design = gs_design,
   strategies = c("No adaptation", "Blinded SSR", "Unblinded SSR"),
@@ -188,6 +203,7 @@ cache_files <- c(
   "inst/extdata/simulation_results.rds",
   "inst/extdata/null_simulation_results.rds",
   "inst/extdata/gs_simulation_results.rds",
+  "inst/extdata/gs_strategy_summary.rds",
   "inst/extdata/jensen_broad_sweep_results.rds",
   "inst/extdata/jensen_score_broad_sweep_results.rds",
   "inst/extdata/score_sweep_summary.rds",
@@ -208,7 +224,8 @@ commands <- c(
   "Rscript data-raw/jensen_correction_broad_sweep.R",
   "Rscript data-raw/jensen_score_broad_sweep.R",
   "Rscript data-raw/generate_score_sweep.R",
-  "GSDESIGNNB_PRODUCTION_SSR=true GSDESIGNNB_FORCE_SSR_SIM=true Rscript data-raw/generate_ssr_score_outputs.R",
+  "GSDESIGNNB_PRODUCTION_SSR=true Rscript data-raw/generate_ssr_score_outputs.R",
+  "See paper/REPLICATION.md for the SSR summary step and monitoring studies.",
   "Rscript data-raw/generate_ssr_sizing_sensitivity.R",
   "",
   "These production simulations are intentionally excluded from the default run."

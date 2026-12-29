@@ -40,6 +40,106 @@ assert("gsNBCalendar rejects invalid input", {
   ))
 })
 
+assert("calendar cuts require increasing dates and information", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 1, lambda2 = 0.7, dispersion = 0.5, power = 0.9,
+    accrual_rate = 1, accrual_duration = 1, trial_duration = 3, max_followup = 1
+  )
+  for (dates in list(c(0, 1, 3), c(1, NA, 3), c(1, 2, Inf), c(2, 1, 3), c(1, 1, 3))) {
+    (has_error(gsNBCalendar(fixed, analysis_times = dates), "analysis_times"))
+  }
+  # All participants have completed follow-up by year 2.
+  (has_error(gsNBCalendar(fixed, analysis_times = c(1, 2, 3)), "information"))
+})
+
+assert("early and late calendar cuts spend alpha at their projected information", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 1, lambda2 = 0.7, dispersion = 0.5, power = 0.9,
+    accrual_rate = 1, accrual_duration = 1, trial_duration = 3
+  )
+  for (dates in list(c(0.75, 1.5, 3), c(1.5, 2.25, 3))) {
+    info <- vapply(
+      dates, compute_info_at_time, numeric(1),
+      accrual_rate = fixed$accrual_rate, accrual_duration = 1,
+      lambda1 = 1, lambda2 = 0.7, dispersion = 0.5
+    )
+    fractions <- info / info[3]
+    design <- gsNBCalendar(
+      fixed, analysis_times = dates, test.type = 1, sfu = gsDesign::sfLDOF
+    )
+    by_info <- gsNB(fixed, timing = fractions, test.type = 1, sfu = gsDesign::sfLDOF)
+    reference <- gsDesign::gsDesign(
+      k = 3, timing = fractions, test.type = 1, n.fix = 1 / fixed$variance,
+      delta1 = log(0.7), delta0 = 0, sfu = gsDesign::sfLDOF
+    )
+    (all.equal(by_info$T, dates, tolerance = 1e-6))
+    (all.equal(design$n_total, by_info$n_total, tolerance = 1e-6))
+    (all.equal(design$upper$bound, by_info$upper$bound, tolerance = 1e-6))
+    (all.equal(design$n.I, reference$n.I, tolerance = 1e-6))
+    (all.equal(design$upper$bound, reference$upper$bound, tolerance = 1e-6))
+
+    rounded <- toInteger(design)
+    (rounded$n_total[3] == 2 * ceiling(fixed$n_total * reference$n.I[3] / info[3] / 2))
+    (all.equal(rounded$n.I, info * rounded$n_total[3] / fixed$n_total))
+    (all.equal(rounded$upper$bound, reference$upper$bound, tolerance = 1e-6))
+    (gsNBPower(rounded, boundary_update = "fixed")$power >= 0.9)
+    for (x in list(design, rounded)) {
+      (all.equal(x$timing, fractions))
+      # Verify crossing probabilities at the returned information independently
+      # of the spending and probabilities stored on the object (issue #64).
+      p <- gsDesign::gsProbability(
+        k = 3, theta = c(0, reference$delta),
+        n.I = x$n.I, a = rep(-Inf, 3), b = x$upper$bound
+      )
+      target <- gsDesign::sfLDOF(0.025, fractions)$spend
+      (max(abs(cumsum(p$upper$prob[, 1]) - target)) < 1e-6)
+      (max(abs(cumsum(x$upper$spend) - target)) < 1e-6)
+      (sum(p$upper$prob[, 2]) >= 0.9 - 1e-6)
+    }
+  }
+})
+
+assert("calendar timing keeps separate spending clocks and scales to the final cut", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, power = 0.9, ratio = 3,
+    accrual_rate = 10, accrual_duration = 20, trial_duration = 24
+  )
+  # End the study before planned accrual completes.
+  dates <- c(9, 13, 18)
+  info <- vapply(
+    dates, compute_info_at_time, numeric(1),
+    accrual_rate = fixed$accrual_rate, accrual_duration = 20,
+    lambda1 = 0.5, lambda2 = 0.3, dispersion = 0.1, ratio = 3
+  )
+  upper <- c(0.2, 0.55, 1)
+  lower <- c(0.3, 0.65, 1)
+  design <- gsNBCalendar(fixed, analysis_times = dates, usTime = upper, lsTime = lower)
+  reference <- gsDesign::gsDesign(
+    k = 3, test.type = 4, timing = info / info[3], n.fix = 1 / fixed$variance,
+    delta1 = log(0.6), delta0 = 0, usTime = upper, lsTime = lower
+  )
+  # Different final dates require different enrollment rates for the same
+  # target. The fixed sample sizes were rounded separately in the two arms.
+  by_info <- gsNB(fixed, timing = info / info[3], usTime = upper, lsTime = lower)
+  (all.equal(by_info$n.I, reference$n.I, tolerance = 1e-6))
+  (all.equal(design$n.I, reference$n.I))
+  (all.equal(design$upper$bound, reference$upper$bound))
+  (all.equal(design$lower$bound, reference$lower$bound))
+  enrollment <- fixed$accrual_rate * dates * reference$n.I[3] / info[3]
+  (all.equal(design$n_total, enrollment))
+  rounded <- toInteger(design)
+  (rounded$n_total[3] == 4 * ceiling(enrollment[3] / 4))
+  (all.equal(rounded$n.I, reference$n.I * rounded$n_total[3] / enrollment[3]))
+  for (x in list(design, rounded)) {
+    (all.equal(x$timing, info / info[3]))
+    (all.equal(x$upper$spend, reference$upper$spend))
+    (all.equal(x$lower$spend[1:2], reference$lower$spend[1:2]))
+    update <- update_gsNB(x, observed_info = x$n.I[1])
+    (all.equal(update$info$spending_time, upper))
+    (all.equal(update$design$lower$bound, x$lower$bound, tolerance = 1e-6))
+  }
+})
+
 assert("gsNBCalendar respects allocation ratio", {
   # Create sample size with 2:1 allocation
   nb_ss <- sample_size_nbinom(
@@ -96,6 +196,12 @@ assert("gsNBCalendar supports harm-bound designs from gsDesign", {
   (all.equal(as.numeric(gs_design$harm$prob[1, ]), rep(0, length(gs_design$theta))))
   (is.finite(gs_design$harm$bound[-1]))
   ("Harm" %in% names(gsDesign::gsBoundSummary(gs_design)))
+  reference <- gsDesign::gsDesign(
+    k = 3, test.type = 8, astar = 0.025, timing = gs_design$n.I / gs_design$n.I[3],
+    n.fix = 1 / nb_ss$variance, delta1 = log(0.6), delta0 = 0,
+    sfharm = gsDesign::sfLDPocock, testHarm = c(FALSE, TRUE, TRUE)
+  )
+  (all.equal(gs_design$harm$bound, reference$harm$bound, tolerance = 1e-6))
 })
 
 assert("gsNBCalendar works with custom spending functions", {
@@ -214,7 +320,7 @@ assert("toInteger.gsNB preserves calendar enrollment at interim analyses", {
   (diff(gs_int$n.I) > 0)
 })
 
-assert("toInteger.gsNB preserves piecewise accrual shape", {
+assert("the paper's calendar design preserves piecewise accrual and nonbinding futility", {
   nb_ss <- sample_size_nbinom(
     lambda1 = 0.5, lambda2 = 0.35, dispersion = 0.5, power = 0.9,
     accrual_rate = c(12, 24), accrual_duration = c(6, 6),
@@ -223,9 +329,30 @@ assert("toInteger.gsNB preserves piecewise accrual shape", {
     test_type = "score"
   )
   analysis_times <- c(9, 14, 24)
-  gs_design <- gsNBCalendar(nb_ss, k = 3, analysis_times = analysis_times)
+  lower_param <- c(0.4, 0.75, 0.56, 0.63)
+  gs_design <- gsNBCalendar(
+    nb_ss, k = 3, analysis_times = analysis_times, test.type = 4,
+    sfu = gsDesign::sfHSD, sfupar = -2,
+    sfl = gsDesign::sfCauchy, sflpar = lower_param
+  )
 
   gs_int <- toInteger(gs_design)
+  (gs_int$n_total[3] == 326)
+  for (x in list(gs_design, gs_int)) {
+    # Nonbinding futility is ignored for alpha and followed for power.
+    fractions <- x$n.I / x$n.I[3]
+    null <- gsDesign::gsProbability(
+      k = 3, theta = 0, n.I = x$n.I, a = rep(-Inf, 3), b = x$upper$bound
+    )
+    target <- gsDesign::sfHSD(0.025, fractions, -2)$spend
+    (max(abs(cumsum(null$upper$prob) - target)) < 1e-6)
+    alt <- gsDesign::gsProbability(
+      k = 3, theta = x$delta, n.I = x$n.I, a = x$lower$bound, b = x$upper$bound
+    )
+    futility <- gsDesign::sfCauchy(0.1, fractions, lower_param)$spend
+    (sum(alt$upper$prob) >= 0.9 - 1e-6)
+    (max(abs(cumsum(alt$lower$prob)[1:2] - futility[1:2])) < 1e-6)
+  }
 
   information_scale <- gs_design$n.I[gs_design$k] / (1 / nb_ss$variance)
   rounding_scale <- gs_int$n_total[gs_int$k] / gs_design$n_total[gs_design$k]
@@ -260,6 +387,38 @@ assert("toInteger.gsDesign dispatches correctly", {
   gs <- gsDesign::gsDesign(k = 2, n.fix = 100, test.type = 2)
   gs_int <- toInteger(gs)
   (inherits(gs_int, "gsDesign"))
+})
+
+assert("observing planned information preserves the calendar design at the interim", {
+  fixed <- sample_size_nbinom(
+    lambda1 = 1, lambda2 = 0.7, dispersion = 0.5, power = 0.9,
+    accrual_rate = 1, accrual_duration = 1, trial_duration = 3
+  )
+  for (type in c(1, 4)) {
+    design <- gsNBCalendar(
+      fixed, analysis_times = c(1.5, 2.25, 3), test.type = type, sfu = gsDesign::sfLDOF
+    )
+    for (x in list(design, toInteger(design))) {
+      update <- update_gsNB(x, observed_info = x$n.I[1])
+      (all.equal(update$design$n.I, x$n.I, tolerance = 1e-6))
+      (all.equal(update$info$IF, round(x$timing, 4)))
+      (all.equal(update$design$upper$bound, x$upper$bound, tolerance = 1e-6))
+      if (type == 1) {
+        (is.na(update$info$lower_bound))
+        (update$info$cum_lower_spend == 0)
+      } else {
+        (all.equal(update$design$lower$bound, x$lower$bound, tolerance = 1e-6))
+      }
+      # The log rate ratio has the opposite sign from the efficacy Z.
+      rows <- data.frame(
+        sim = rep(1:2, each = 3), analysis = rep(1:3, 2),
+        blinded_info = rep(x$n.I, 2),
+        z_stat = c(-x$upper$bound[1] + 0.001, 0, 0, -x$upper$bound[1] - 0.001, 0, 0)
+      )
+      checked <- check_gs_bound(rows, x)
+      (checked$cross_upper[checked$analysis == 1] %==% c(FALSE, TRUE))
+    }
+  }
 })
 
 assert("update_gsNB preserves selective harm-bound settings", {
@@ -424,6 +583,8 @@ assert("gsNB defaults to gsDesign information fractions", {
   (all.equal(calendar$T, design$T))
   (all.equal(calendar$n_total, design$n_total, tolerance = 1e-6))
   (all.equal(calendar$n.I, design$n.I, tolerance = 1e-6))
+  (all.equal(calendar$upper$bound, design$upper$bound, tolerance = 1e-6))
+  (all.equal(calendar$lower$bound, design$lower$bound, tolerance = 1e-6))
 })
 
 assert("gsNBCalendar errors when analysis_times length != k", {
